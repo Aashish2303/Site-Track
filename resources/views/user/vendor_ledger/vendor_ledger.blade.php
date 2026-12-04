@@ -119,33 +119,33 @@
       </div>
    </div>
    @if($ledger_summaries->count() > 0)
-   <div class="row">
+   <div class="row st-ledger-summaries">
       @foreach($ledger_summaries as $summary)
       @php
          $summaryClass = $summary['balance'] <= 0 ? 'is-clear' : ($summary['paid_percent'] < 50 ? 'is-due' : '');
          $progressColor = $summary['balance'] <= 0 ? '#00b884' : ($summary['paid_percent'] < 50 ? '#ff4d57' : '#ff9f1a');
       @endphp
       <div class="col-xl-3 col-md-6 d-flex">
-         <div class="card flex-fill vendorledger-summary-card {{ $summaryClass }}">
+         <div class="card flex-fill st-ledger-summary-card vendorledger-summary-card {{ $summaryClass }}">
             <div class="card-body">
                <h5 class="vendorledger-summary-title">{{ $summary['vendor_name'] ?? 'Vendor' }}</h5>
                <div class="vendorledger-summary-meta">{{ $summary['entries'] }} {{ $summary['entries'] == 1 ? 'entry' : 'entries' }}</div>
-               <div class="vendorledger-summary-grid">
+               <div class="vendorledger-summary-grid st-ledger-amounts">
                   <div>
                      <span class="vendorledger-summary-label">PO Val</span>
-                     <span class="vendorledger-summary-value po">&#8377;{{ Helper::moneyFormat($summary['po_total']) }}</span>
+                     <span class="st-ledger-amount vendorledger-summary-value po">&#8377;{{ Helper::moneyFormat($summary['po_total']) }}</span>
                   </div>
                   <div>
                      <span class="vendorledger-summary-label">Invoice</span>
-                     <span class="vendorledger-summary-value invoice">&#8377;{{ Helper::moneyFormat($summary['invoice']) }}</span>
+                     <span class="st-ledger-amount vendorledger-summary-value invoice">&#8377;{{ Helper::moneyFormat($summary['invoice']) }}</span>
                   </div>
                   <div>
                      <span class="vendorledger-summary-label">Paid</span>
-                     <span class="vendorledger-summary-value paid">&#8377;{{ Helper::moneyFormat($summary['paid']) }}</span>
+                     <span class="st-ledger-amount vendorledger-summary-value paid">&#8377;{{ Helper::moneyFormat($summary['paid']) }}</span>
                   </div>
                   <div>
                      <span class="vendorledger-summary-label">Balance</span>
-                     <span class="vendorledger-summary-value balance">&#8377;{{ Helper::moneyFormat($summary['balance']) }}</span>
+                     <span class="st-ledger-amount vendorledger-summary-value balance">&#8377;{{ Helper::moneyFormat($summary['balance']) }}</span>
                   </div>
                </div>
                <div class="vendorledger-summary-progress" style="--vendorledger-paid: {{ $summary['paid_percent'] }}%; --vendorledger-progress-color: {{ $progressColor }};">

@@ -119,33 +119,33 @@
       </div>
    </div>
    @if($ledger_summaries->count() > 0)
-   <div class="row">
+   <div class="row st-ledger-summaries">
       @foreach($ledger_summaries as $summary)
       @php
          $summaryClass = $summary['balance'] <= 0 ? 'is-clear' : ($summary['paid_percent'] < 50 ? 'is-due' : '');
          $progressColor = $summary['balance'] <= 0 ? '#00b884' : ($summary['paid_percent'] < 50 ? '#ff4d57' : '#ff9f1a');
       @endphp
       <div class="col-xl-3 col-md-6 d-flex">
-         <div class="card flex-fill subledger-summary-card {{ $summaryClass }}">
+         <div class="card flex-fill st-ledger-summary-card subledger-summary-card {{ $summaryClass }}">
             <div class="card-body">
                <h5 class="subledger-summary-title">{{ $summary['subcontractor_name'] ?? 'Subcontractor' }}</h5>
                <div class="subledger-summary-meta">{{ $summary['entries'] }} {{ $summary['entries'] == 1 ? 'entry' : 'entries' }}</div>
-               <div class="subledger-summary-grid">
+               <div class="subledger-summary-grid st-ledger-amounts">
                   <div>
                      <span class="subledger-summary-label">Total WO</span>
-                     <span class="subledger-summary-value total">&#8377;{{ Helper::moneyFormat($summary['total']) }}</span>
+                     <span class="st-ledger-amount subledger-summary-value total">&#8377;{{ Helper::moneyFormat($summary['total']) }}</span>
                   </div>
                   <div>
                      <span class="subledger-summary-label">Invoice</span>
-                     <span class="subledger-summary-value invoice">&#8377;{{ Helper::moneyFormat($summary['invoice']) }}</span>
+                     <span class="st-ledger-amount subledger-summary-value invoice">&#8377;{{ Helper::moneyFormat($summary['invoice']) }}</span>
                   </div>
                   <div>
                      <span class="subledger-summary-label">Paid</span>
-                     <span class="subledger-summary-value paid">&#8377;{{ Helper::moneyFormat($summary['paid']) }}</span>
+                     <span class="st-ledger-amount subledger-summary-value paid">&#8377;{{ Helper::moneyFormat($summary['paid']) }}</span>
                   </div>
                   <div>
                      <span class="subledger-summary-label">Balance</span>
-                     <span class="subledger-summary-value balance">&#8377;{{ Helper::moneyFormat($summary['balance']) }}</span>
+                     <span class="st-ledger-amount subledger-summary-value balance">&#8377;{{ Helper::moneyFormat($summary['balance']) }}</span>
                   </div>
                </div>
                <div class="subledger-summary-progress" style="--subledger-paid: {{ $summary['paid_percent'] }}%; --subledger-progress-color: {{ $progressColor }};">

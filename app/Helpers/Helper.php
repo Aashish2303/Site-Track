@@ -36,16 +36,14 @@ class Helper
 
     public static function moneyFormat($num)
     {
-        $num = (string)$num;
-        $lastThree = substr($num, -3);
-        $restUnits = substr($num, 0, -3);
-
-        if ($restUnits != '') {
-            $restUnits = preg_replace("/\B(?=(\d{2})+(?!\d))/", ",", $restUnits);
-            return $restUnits . "," . $lastThree;
-        }
-
-        return $lastThree;
+        // Group only the integer part; paise must never shift the comma positions.
+        $decimal = number_format((float) $num, 2, '.', '');
+        $negative = str_starts_with($decimal, '-') && $decimal !== '-0.00';
+        [$integer, $paise] = explode('.', ltrim($decimal, '-'));
+        $lastThree = substr($integer, -3);
+        $rest = substr($integer, 0, -3);
+        $grouped = $rest !== '' ? preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', $rest).','.$lastThree : $lastThree;
+        return ($negative ? '-' : '').$grouped.($paise === '00' ? '' : '.'.$paise);
     }
 
     public static function doneBoq($project_id)
