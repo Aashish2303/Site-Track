@@ -40,7 +40,7 @@ class TemporaryShowcaseBootstrap
                 $company = DB::table('companies')->where('code', self::CODE)->first();
                 if (!$company) { return 'pending'; }
                 $installed = DB::table('company_events')->where('company_id', $company->id)
-                    ->where('action', 'DEMO_BOOTSTRAP_CREATED')->where('details', self::RELEASE)->exists();
+                    ->where('action', 'DEMO_BOOTSTRAP_CREATED')->where('details->release', self::RELEASE)->exists();
                 return $installed ? 'ready' : 'existing';
             });
             if (in_array($state, ['ready', 'existing'], true)) { Cache::forever(self::KEY, $state); }
@@ -70,7 +70,7 @@ class TemporaryShowcaseBootstrap
                         if ($changed !== 1) { throw new \RuntimeException('A demo account was not created.'); }
                     }
                     if (count(self::HASHES) !== 11) { throw new \RuntimeException('Incomplete demo account verifiers.'); }
-                    DB::table('company_events')->insert(['actor_id' => null, 'action' => 'DEMO_BOOTSTRAP_CREATED', 'details' => self::RELEASE]);
+                    DB::table('company_events')->insert(['actor_id' => null, 'action' => 'DEMO_BOOTSTRAP_CREATED', 'details' => json_encode(['release' => self::RELEASE])]);
                 });
                 // Random intermediate credentials are never written to logs, the response or disk.
                 unset($result);
