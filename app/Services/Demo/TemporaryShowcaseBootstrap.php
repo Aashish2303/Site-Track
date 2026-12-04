@@ -8,6 +8,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Http\Request;
 
 /** Temporary, fixed-purpose activation. Remove after the owner's demo has been installed. */
 class TemporaryShowcaseBootstrap
@@ -30,6 +32,20 @@ class TemporaryShowcaseBootstrap
         'incharge3' => '$2y$12$zIcvrtxsLecMRnoC9YEueu8PUKrO53hljcPy/dsgvuG/wfMlIUlBG',
     ];
 
+    protected function verifiers(): array { return self::HASHES; }
+
+    /** A fixed, credential-protected fallback on hosts that defer background termination. */
+    public function installForOwnerLogin(Request $request): void
+    {
+        if (!self::ENABLED || !$request->isMethod('POST')
+            || !in_array(strtolower($request->getHost()), ['sitetrack.pro', 'www.sitetrack.pro'], true)
+            || strtoupper(trim((string)$request->input('company_code'))) !== self::CODE
+            || $request->input('user_lname') !== 'admin') { return; }
+        $password=$request->input('user_password');
+        if (!is_string($password) || !Hash::check($password, $this->verifiers()['admin'])) { return; }
+        $this->install(true);
+    }
+
     public function state(): string
     {
         try {
@@ -48,7 +64,7 @@ class TemporaryShowcaseBootstrap
         } catch (\Throwable $e) { return 'unavailable'; }
     }
 
-    public function install(): string
+    public function install(bool $waitForLock = false): string
     {
         $state = $this->state();
         if (in_array($state, ['ready', 'existing', 'waiting', 'unavailable'], true)) { return $state; }
@@ -56,7 +72,8 @@ class TemporaryShowcaseBootstrap
         try {
             if (Cache::get(self::KEY.':retry')) { return 'pending'; }
             $lock = Cache::lock(self::KEY.':lock', 180);
-            if (!$lock->get()) { return 'preparing'; }
+            if ($waitForLock) { $lock->block(30); }
+            elseif (!$lock->get()) { return 'preparing'; }
             // Recheck after acquiring the lease: another request may have just finished.
             $state = $this->state();
             if ($state !== 'pending') { return $state; }
@@ -64,12 +81,12 @@ class TemporaryShowcaseBootstrap
             DB::transaction(function () {
                 $result = app(CompanyShowcase::class)->create(self::CODE, CarbonImmutable::parse('2026-12-04', 'Asia/Kolkata'));
                 app(CompanyContext::class)->forCompany($result['company_id'], function () {
-                    foreach (self::HASHES as $username => $hash) {
+                    foreach ($this->verifiers() as $username => $hash) {
                         if ((password_get_info($hash)['algoName'] ?? '') !== 'bcrypt') { throw new \RuntimeException('Invalid demo account verifier.'); }
                         $changed = DB::table('users')->where('user_lname', $username)->update(['user_password' => $hash]);
                         if ($changed !== 1) { throw new \RuntimeException('A demo account was not created.'); }
                     }
-                    if (count(self::HASHES) !== 11) { throw new \RuntimeException('Incomplete demo account verifiers.'); }
+                    if (count($this->verifiers()) !== 11) { throw new \RuntimeException('Incomplete demo account verifiers.'); }
                     DB::table('company_events')->insert(['actor_id' => null, 'action' => 'DEMO_BOOTSTRAP_CREATED', 'details' => json_encode(['release' => self::RELEASE])]);
                 });
                 // Random intermediate credentials are never written to logs, the response or disk.

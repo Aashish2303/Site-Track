@@ -84,6 +84,35 @@ class AutomaticDemoTest extends TestCase
         $this->assertFalse(DB::table('companies')->where('code',TemporaryShowcaseBootstrap::CODE)->exists());
     }
 
+    public function test_only_the_owner_demo_credential_can_use_the_login_fallback(): void
+    {
+        $password='Temporary-Test-Credential-9284';
+        $setup=new class($password) extends TemporaryShowcaseBootstrap {
+            private string $testVerifier;
+            public function __construct(string $password) { $this->testVerifier=password_hash($password,PASSWORD_BCRYPT,['cost'=>4]); }
+            protected function verifiers(): array { return ['admin'=>$this->testVerifier]+parent::verifiers(); }
+        };
+        foreach([
+            ['https://unrelated.example/','STPDEMO','admin',$password],
+            ['https://sitetrack.pro/','AASHISH','admin',$password],
+            ['https://sitetrack.pro/','STPDEMO','md',$password],
+            ['https://sitetrack.pro/','STPDEMO','admin','wrong-password'],
+        ] as [$url,$code,$username,$candidate]){
+            $setup->installForOwnerLogin(Request::create($url,'POST',['company_code'=>$code,'user_lname'=>$username,'user_password'=>$candidate]));
+            $this->assertFalse(DB::table('companies')->where('code',TemporaryShowcaseBootstrap::CODE)->exists());
+        }
+        $request=Request::create('https://sitetrack.pro/','POST',['company_code'=>'STPDEMO','user_lname'=>'admin','user_password'=>$password]);
+        $setup->installForOwnerLogin($request);
+        $this->assertSame('ready',$setup->state());
+        $company=DB::table('companies')->where('code','STPDEMO')->first();
+        app(CompanyContext::class)->forCompany($company->id,function()use($password){
+            $this->assertSame(3,DB::table('projects')->count());
+            $this->assertTrue(\Illuminate\Support\Facades\Hash::check($password,DB::table('users')->where('user_lname','admin')->value('user_password')));
+        });
+        $setup->installForOwnerLogin($request);
+        $this->assertSame(1,DB::table('companies')->where('code','STPDEMO')->count());
+    }
+
     public function test_only_the_production_homepage_get_can_trigger_the_bootstrap(): void
     {
         $this->assertTrue(BootstrapShowcase::eligible(Request::create('https://sitetrack.pro/','GET'),'production',false));

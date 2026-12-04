@@ -6,11 +6,13 @@ The owner-requested temporary bootstrap creates one new isolated company for pro
 
 After Hostinger deploys this source, visit `https://sitetrack.pro/` once. Allow the background request termination to complete, then refresh. The `X-SiteTrack-Demo-Setup` response header changes from `pending` to `ready` only after the whole database transaction has committed. The demo company code is `STPDEMO`. The owner receives the random plaintext credentials separately; source includes only bcrypt verifiers. No credentials are returned by this header or the page.
 
+The first correct demo-admin sign-in can also invoke the same setup through the existing CSRF-protected, rate-limited login form. This fixed fallback validates the supplied password against the demo verifier before creating anything, and the normal authentication check still runs after creation. It accepts no alternate code, dataset or account parameters. It is restricted to the live hostname and does not depend on a hosting environment label or background-worker lifecycle.
+
 The cache lease prevents simultaneous setup attempts. The database company code and a durable company-event marker prevent duplicates even after a cache clear. An existing unrelated company using the code is never modified (`existing` status). Failure rolls back the whole new workspace and logs a generic message without secrets. Missing existing schema installation reports `waiting`. The bootstrap never resets a password or adds rows after successful installation.
 
 ### Remove temporary activation later
 
-Set `TemporaryShowcaseBootstrap::ENABLED` to `false`, or remove the `BootstrapShowcase` middleware registration and its two temporary classes. This disables automatic setup without deleting the company, its users, or any records. Remove activation before any later intentional demo-company deletion to avoid recreating it. Keep the reusable dataset builder and console command if desired.
+Set `TemporaryShowcaseBootstrap::ENABLED` to `false`. To remove the activation code entirely, also remove the `BootstrapShowcase` middleware registration and the `installForOwnerLogin` call from LoginController before deleting the two temporary classes. This disables automatic setup without deleting the company, its users, or any records. Remove activation before any later intentional demo-company deletion to avoid recreating it. Keep the reusable dataset builder and console command if desired.
 
 ## Optional manual creation
 
