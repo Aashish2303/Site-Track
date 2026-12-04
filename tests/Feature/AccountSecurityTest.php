@@ -39,7 +39,7 @@ class AccountSecurityTest extends TestCase
         }
         Carbon::setTestNow('2026-10-24 12:00:00');
         $this->admin = $this->account(1);
-        $role = Role::firstOrFail()->replicate();
+        $role = Role::firstOrFail()->replicate(['is_company_admin']);
         $role->role_name = 'Restricted test role';
         $role->role_status = 1;
         $role->save();
@@ -54,7 +54,7 @@ class AccountSecurityTest extends TestCase
 
     private function account(int $role): User
     {
-        $user = User::firstOrFail()->replicate();
+        $user = User::firstOrFail()->replicate(['is_platform_admin']);
         $user->user_role = $role;
         $user->user_lname = 'test-'.Str::random(12);
         $user->user_email = $user->user_lname.'@example.test';

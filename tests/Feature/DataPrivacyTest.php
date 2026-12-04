@@ -47,7 +47,7 @@ class DataPrivacyTest extends TestCase
         Storage::fake('personal');
         Storage::fake('evidence');
         $this->admin = $this->account(1);
-        $role = Role::firstOrFail()->replicate();
+        $role = Role::firstOrFail()->replicate(['is_company_admin']);
         $role->role_name = 'Privacy test role';
         $role->role_status = 1;
         $role->save();
@@ -56,7 +56,7 @@ class DataPrivacyTest extends TestCase
 
     private function account(int $role): User
     {
-        $user = User::firstOrFail()->replicate();
+        $user = User::firstOrFail()->replicate(['is_platform_admin']);
         $name = 'privacy-'.Str::random(10);
         $user->forceFill(['user_lname' => $name, 'user_name' => 'Private test person '.$name, 'user_email' => $name.'@example.test',
             'user_phone' => '9912345678', 'user_role' => $role, 'user_image' => null,

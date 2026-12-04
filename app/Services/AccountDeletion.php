@@ -32,7 +32,7 @@ class AccountDeletion
             $identities = array_values(array_filter([$user->user_email, $user->user_phone, $user->user_name, $user->user_lname], fn ($s) => is_string($s) && mb_strlen($s) >= 3));
             $anonymous = User::where('user_lname', '__privacy_deleted__')->first();
             if (! $anonymous) {
-                $anonymous = $user->replicate();
+                $anonymous = $user->replicate(['is_platform_admin']);
                 $anonymous->forceFill(['user_name' => 'Deleted account', 'user_lname' => '__privacy_deleted__', 'user_email' => '',
                     'user_phone' => '', 'user_password' => Hash::make(Str::random(64)), 'user_vpassword' => '', 'user_image' => null,
                     'user_status' => 0, 'user_added_by' => 0, 'user_updated_by' => 0])->save();

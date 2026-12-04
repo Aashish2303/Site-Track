@@ -57,7 +57,7 @@ class LoginController extends Controller
                 Password::sendResetLink(['user_email' => $data['user_email'], 'user_status' => 1], function (User $user, string $token) {
                     \Helper::mailConfig();
                     $company=app(\App\Tenancy\CompanyContext::class)->ready() ? \DB::table('companies')->where('id',$user->company_id)->value('code') : null;
-                    $path = route('user.reset_password', ['company_code'=>$company], false).'#token='.$token;
+                    $path = route('user.reset_password', [], false).'#'.http_build_query(['token'=>$token,'company_code'=>$company]);
                     Mail::to($user->user_email)->send(new ResetAccountPassword(rtrim(config('app.url'), '/').$path));
                 });
             } catch (\Throwable $e) {

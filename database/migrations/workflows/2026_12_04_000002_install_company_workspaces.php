@@ -24,10 +24,10 @@ return new class extends Migration {
         }
         if (!Schema::hasTable('company_email_owners')) {
             Schema::create('company_email_owners', function (Blueprint $t) { $t->string('email_hash',64)->primary(); $t->unsignedBigInteger('company_id'); });
-            DB::table('users')->where('user_email','<>','')->orderBy('user_id')->chunkById(200, function ($rows) {
-                foreach ($rows as $row) { DB::table('company_email_owners')->insertOrIgnore(['email_hash'=>hash('sha256',strtolower(trim($row->user_email))),'company_id'=>1]); }
-            }, 'user_id');
         }
+        DB::table('users')->where('user_email','<>','')->orderBy('user_id')->chunkById(200, function ($rows) {
+                foreach ($rows as $row) { DB::table('company_email_owners')->insertOrIgnore(['email_hash'=>hash('sha256',strtolower(trim($row->user_email))),'company_id'=>$row->company_id ?? 1]); }
+        }, 'user_id');
         if (!DB::table('companies')->where('id', 1)->exists()) {
             $settings = DB::table('settings')->where('settings_status', 1)->first();
             DB::table('companies')->insert(['id'=>1,'name'=>$settings->settings_company ?? 'Aashish Infra Projects',

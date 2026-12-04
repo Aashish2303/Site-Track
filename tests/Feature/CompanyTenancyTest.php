@@ -119,6 +119,18 @@ class CompanyTenancyTest extends TestCase
         });
     }
 
+    public function test_union_bindings_and_inventory_queries_keep_company_boundaries(): void
+    {
+        app(CompanyContext::class)->forCompany(1,function () {
+            $a=DB::table('projects')->where('company_id',$this->other->company_id)->select('project_id');
+            $b=DB::table('projects')->where('company_id',$this->other->company_id)->select('project_id');
+            $this->assertCount(0,DB::query()->fromSub($a->unionAll($b),'sites')->get());
+            $material=DB::table('materials')->first();
+            $balance=app(\App\Services\SiteInventory::class)->minimumAvailable($this->firstIds['projects'],$material->material_id,$material->material_unit,'2026-12-04');
+            $this->assertIsFloat($balance);
+        });
+    }
+
     public function test_missing_company_context_reads_nothing_and_cannot_write(): void
     {
         $context=app(CompanyContext::class);$context->requestActive=true;$context->id=null;

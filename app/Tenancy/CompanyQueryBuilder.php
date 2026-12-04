@@ -33,6 +33,14 @@ class CompanyQueryBuilder extends Builder
         if ($this->joins) { $this->setBindings(array_merge(...array_map(fn ($j) => $j->getBindings(), $this->joins)), 'join'); }
     }
 
+    public function union($query, $all = false)
+    {
+        if ($query instanceof \Closure) { $query($query = $this->newQuery()); }
+        // Laravel copies union bindings immediately; scope the member before that copy.
+        $query->applyBeforeQueryCallbacks();
+        return parent::union($query, $all);
+    }
+
     private function companyValues(array $values): array
     {
         $context = app(CompanyContext::class);
