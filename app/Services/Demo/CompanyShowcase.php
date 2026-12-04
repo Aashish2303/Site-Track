@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-/** Explicit console-only sample data creation. Never runs during deployment or ordinary signup. */
+/** Isolated sample dataset builder used only by the console command and temporary owner-requested bootstrap. */
 class CompanyShowcase
 {
     private int $actor;

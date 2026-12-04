@@ -1,11 +1,23 @@
 # Meridian Buildworks demo workspace
 
-A console-only task creates a new isolated company for product demonstrations. It is never called by ordinary signup, HTTP routes, migrations or deployments. Existing companies are not reset or copied. Every sample client, contact and operational entry is fictional. No email is sent and no real telephone numbers are included.
+The owner-requested temporary bootstrap creates one new isolated company for product demonstrations after the production login page is first visited. It runs as terminable middleware after the normal response is sent, only for a successful GET of `/` on `sitetrack.pro` (or `www`). There is no extra public route and no request parameter can select another company, dataset or password. Existing companies are not reset or copied. Every sample client, contact and operational entry is fictional. No email is sent and no real telephone numbers are included.
 
-After deploying the source, run from the existing Laravel application directory:
+## Automatic activation
+
+After Hostinger deploys this source, visit `https://sitetrack.pro/` once. Allow the background request termination to complete, then refresh. The `X-SiteTrack-Demo-Setup` response header changes from `pending` to `ready` only after the whole database transaction has committed. The demo company code is `STPDEMO`. The owner receives the random plaintext credentials separately; source includes only bcrypt verifiers. No credentials are returned by this header or the page.
+
+The cache lease prevents simultaneous setup attempts. The database company code and a durable company-event marker prevent duplicates even after a cache clear. An existing unrelated company using the code is never modified (`existing` status). Failure rolls back the whole new workspace and logs a generic message without secrets. Missing existing schema installation reports `waiting`. The bootstrap never resets a password or adds rows after successful installation.
+
+### Remove temporary activation later
+
+Set `TemporaryShowcaseBootstrap::ENABLED` to `false`, or remove the `BootstrapShowcase` middleware registration and its two temporary classes. This disables automatic setup without deleting the company, its users, or any records. Remove activation before any later intentional demo-company deletion to avoid recreating it. Keep the reusable dataset builder and console command if desired.
+
+## Optional manual creation
+
+To create a different demo code manually, run from the existing Laravel application directory:
 
 ```sh
-php artisan company:create-demo STPDEMO --as-of=2026-12-04
+php artisan company:create-demo ANOTHERDEMO --as-of=2026-12-04
 ```
 
 The existing company/workflow migrations must already be installed. No new migration is required. On success, the command prints the company code, record counts and fresh random passwords for each account. Save that output privately for the requested credentials handover. Only password hashes are stored; passwords are not committed to Git. A rerun using an existing company code refuses to change anything.
@@ -40,7 +52,7 @@ No fabricated photo is presented as actual project evidence. The regular progres
 
 ## Accounts
 
-Use company code `STPDEMO` and the username/password printed after successful creation at `https://sitetrack.pro/`.
+Use company code `STPDEMO` and the credentials handed to the owner for automatic activation, or your alternate code and the credentials printed by the optional console command, at `https://sitetrack.pro/`.
 
 `admin`, `md`, `sales`, `qms`, `accounts`, `engineer1`, `engineer2`, `engineer3`, `incharge1`, `incharge2`, `incharge3`.
 
@@ -49,3 +61,5 @@ These accounts exercise the existing company roles and permissions. None receive
 ## Validation
 
 `DemoCompanyTest` checks existing-company preservation, generated credentials and lack of platform access, new-company page rendering, all financial/quantity reconciliations and refusal to overwrite a previously created workspace. The normal application/tenancy suite remains required. Local test data is rolled back and is not a substitute for creating and checking the live workspace.
+
+AutomaticDemoTest additionally checks once-only installation, password preservation across cache clears, refusal to modify an existing company, concurrency leases, transactional failure and strict environment/domain/method/path eligibility.
