@@ -9,13 +9,16 @@ use Illuminate\Validation\ValidationException;
 /** Covers both Eloquent and legacy DB::table queries, including validators and exports. */
 class CompanyQueryBuilder extends Builder
 {
+    private ?array $companyBoundary = null;
+    private array $companyJoinBoundaries = [];
+
     public function applyBeforeQueryCallbacks()
     {
         parent::applyBeforeQueryCallbacks();
         $context = app(CompanyContext::class);
         if (!$context->constrained()) { return; }
         $source = CompanyTables::source($this->from);
-        if ($source) {
+        if ($source && $this->companyBoundary !== [$context->id, $this->from, $this->wheres]) {
             // Wrap ALL caller predicates so a later orWhere cannot escape the company boundary.
             $nested = $this->newQuery();
             $nested->wheres = $this->wheres;
@@ -24,12 +27,23 @@ class CompanyQueryBuilder extends Builder
             $this->setBindings([], 'where');
             if ($nested->wheres) { $this->addNestedWhereQuery($nested); }
             $this->where($source[1].'.company_id', $context->id ?? 0);
+            $this->companyBoundary = [$context->id, $this->from, $this->wheres];
         }
         foreach ($this->joins ?? [] as $join) {
             if ($joined = CompanyTables::source($join->table)) {
-                $join->where($joined[1].'.company_id', $context->id ?? 0);
+                $key=spl_object_id($join);
+                if (($this->companyJoinBoundaries[$key] ?? null) !== [$context->id,$join->wheres]) {
+                    $nested=$join->newQuery(); $nested->wheres=$join->wheres;
+                    $nested->setBindings($join->getRawBindings()['where'],'where');
+                    $join->wheres=[]; $join->setBindings([],'where');
+                    if ($nested->wheres) { $join->addNestedWhereQuery($nested); }
+                    $join->where($joined[1].'.company_id', $context->id ?? 0);
+                    $this->companyJoinBoundaries[$key]=[$context->id,$join->wheres];
+                }
             }
         }
+        foreach ($this->unions ?? [] as $union) { $union['query']->applyBeforeQueryCallbacks(); }
+        if ($this->unions) { $this->setBindings(array_merge(...array_map(fn ($union) => $union['query']->getBindings(), $this->unions)), 'union'); }
         if ($this->joins) { $this->setBindings(array_merge(...array_map(fn ($j) => $j->getBindings(), $this->joins)), 'join'); }
     }
 
