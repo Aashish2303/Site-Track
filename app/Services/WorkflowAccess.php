@@ -13,7 +13,7 @@ class WorkflowAccess
             return false;
         }
         if (!app(WorkflowSchema::class)->ready()) {
-            return (int) Auth::user()->user_role === 1;
+            return Auth::user()->isCompanyAdmin();
         }
 
         // New capabilities deny access when their permission has not been installed.

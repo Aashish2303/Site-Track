@@ -71,6 +71,7 @@ class RoleAccess
         if (! $user || (int) $user->user_status !== 1) {
             return false;
         }
+        if ($route==='user.company') { return $user->isCompanyAdmin(); }
         $identity = $user->user_id.':'.$user->user_role;
         if ($this->permissions === null || $this->request !== request() || $this->identity !== $identity) {
             $this->request = request();

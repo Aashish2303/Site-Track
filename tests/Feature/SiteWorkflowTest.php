@@ -240,7 +240,7 @@ class SiteWorkflowTest extends TestCase
 
     public function test_new_financial_and_approval_capabilities_deny_roles_without_the_specific_permission(): void
     {
-        $role = \App\Models\Role::firstOrFail()->replicate(); $role->role_name = 'No workflow access'; $role->role_status = 1; $role->save();
+        $role = \App\Models\Role::firstOrFail()->replicate(['is_company_admin']); $role->role_name = 'No workflow access'; $role->role_status = 1; $role->save();
         $this->supervisor->user_role = $role->role_id; $this->supervisor->save();
         $this->selected()->get('/user/reports')->assertForbidden();
         $this->post('/user/labour-payments', [])->assertForbidden();

@@ -35,11 +35,12 @@ class PrivateFileController extends Controller
         $name = DB::table($table)->where($primary, $id)->value($field);
         abort_unless($name && $uploads->legacyPath($kind, $name), 404);
         $uploads->migrate($kind, $name);
-        abort_unless(Storage::disk('personal')->exists($kind.'/'.$name), 404);
-        $mime = Storage::disk('personal')->mimeType($kind.'/'.$name);
+        $path=$uploads->path($kind,$name);
+        abort_unless(Storage::disk('personal')->exists($path), 404);
+        $mime = Storage::disk('personal')->mimeType($path);
         $inline = in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true);
 
-        return Storage::disk('personal')->response($kind.'/'.$name, 'document.'.($inline ? 'jpg' : 'pdf'),
+        return Storage::disk('personal')->response($path, 'document.'.($inline ? 'jpg' : 'pdf'),
             ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff', 'Cross-Origin-Resource-Policy' => 'same-origin'], $inline ? 'inline' : 'attachment');
     }
 }

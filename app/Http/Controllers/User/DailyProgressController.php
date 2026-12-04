@@ -241,9 +241,8 @@ class DailyProgressController extends Controller
 
         $data['subcontractors'] = Subcontractor::where('subcontractor_status',1)->orderby('subcontractor_name','asc')->get();
 
-        $where_incharge['user_role'] = 7;
         $where_incharge['user_status'] = 1;
-        $data['incharges'] = User::where($where_incharge)->orderby('user_name','asc')->get();
+        $data['incharges'] = User::siteRole('incharge')->where($where_incharge)->orderby('user_name','asc')->get();
 
         $data['set'] = 'daily_progress';
         return view('user.daily_progress.add_daily_progress',$data);
@@ -336,9 +335,8 @@ class DailyProgressController extends Controller
 
         $data['subcontractors'] = Subcontractor::where('subcontractor_status',1)->orderby('subcontractor_name','asc')->get();
 
-        $where_incharge['user_role'] = 7;
         $where_incharge['user_status'] = 1;
-        $data['incharges'] = User::where($where_incharge)->orderby('user_name','asc')->get();
+        $data['incharges'] = User::siteRole('incharge')->where($where_incharge)->orderby('user_name','asc')->get();
 
         $data['set'] = 'daily_progress';
         return view('user.daily_progress.edit_daily_progress',$data);

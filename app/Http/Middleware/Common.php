@@ -18,7 +18,10 @@ class Common
      */
     public function handle(Request $request, Closure $next)
     {
-        $settings = Settings::where('settings_status',1)->first();        
+        $settings = Settings::where('settings_status',1)->first();
+        if (!$settings) {
+            $settings = new Settings(['settings_title'=>'SiteTrack Pro', 'settings_company'=>'SiteTrack Pro', 'settings_favicon'=>'', 'settings_logo'=>'', 'settings_wlogo'=>'']);
+        }
 
         $request->route()->setParameter('settings', $settings);
 

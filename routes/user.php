@@ -49,6 +49,8 @@ Route::middleware(['common'])->group(function () {
 
         Route::get('/', [LoginController::class, 'index'])->name('login');
         Route::post('/', [LoginController::class, 'index'])->middleware('throttle:login')->name('login.submit');
+        Route::get('signup', [\App\Http\Controllers\User\CompanySignupController::class, 'index'])->name('signup');
+        Route::post('signup', [\App\Http\Controllers\User\CompanySignupController::class, 'index'])->middleware('throttle:company-signup')->name('signup.submit');
         Route::get('forgot_password', [LoginController::class, 'forgot_password'])->name('forgot_password');
         Route::post('forgot_password', [LoginController::class, 'forgot_password'])->middleware('throttle:recovery')->name('forgot_password.submit');
         Route::get('reset-password', [LoginController::class, 'reset_password'])->name('reset_password');
@@ -57,9 +59,15 @@ Route::middleware(['common'])->group(function () {
 
     });
 
+    Route::middleware(['checkuser','auth.session'])->group(function () {
+        Route::get('platform', [\App\Http\Controllers\User\CompanyController::class, 'platform'])->name('platform');
+        Route::post('platform', [\App\Http\Controllers\User\CompanyController::class, 'platform'])->middleware('throttle:password-change')->name('platform.update');
+    });
+
     Route::middleware(['checkuser','auth.session','checkpermission','privacyboundary','selectedproject','validateinput'])->group(function () {
 
         Route::prefix('user')->group(function () {
+            Route::get('company', [\App\Http\Controllers\User\CompanyController::class, 'index'])->name('company');
 
             Route::post('workspace/select', [\App\Http\Controllers\User\WorkspaceController::class, 'select'])->name('select_project');
             Route::post('workspace/leave', [\App\Http\Controllers\User\WorkspaceController::class, 'leave'])->name('leave_project');

@@ -10,9 +10,14 @@ use Illuminate\Support\Facades\Storage;
 /** SMTP transport credentials are separate from user login passwords. */
 class ServiceSecrets
 {
+    private function path(): string
+    {
+        $id=app(\App\Tenancy\CompanyContext::class)->id;
+        return ($id && $id!==1 ? 'companies/'.$id.'/' : '').'integration-secrets/smtp.enc';
+    }
     public function storeSmtp(#[\SensitiveParameter] string $secret): void
     {
-        Storage::disk('personal')->put('integration-secrets/smtp.enc', Crypt::encryptString($secret));
+        Storage::disk('personal')->put($this->path(), Crypt::encryptString($secret));
     }
 
     public function smtp(Settings $settings): ?string
@@ -23,8 +28,8 @@ class ServiceSecrets
             $settings->settings_pwd = '';
         }
 
-        return Storage::disk('personal')->exists('integration-secrets/smtp.enc')
-            ? Crypt::decryptString(Storage::disk('personal')->get('integration-secrets/smtp.enc'))
+        return Storage::disk('personal')->exists($this->path())
+            ? Crypt::decryptString(Storage::disk('personal')->get($this->path()))
             : config('mail.mailers.smtp.password');
     }
 }

@@ -18,7 +18,14 @@ class LoginController extends Controller
     public function index(Request $request)
     {
         if ($request->isMethod('post')) {
-            $data = $request->validate(['user_lname' => 'required|string|max:255', 'user_password' => 'required|string|max:1024']);
+            $data = $request->validate(['company_code'=>'nullable|string|max:24', 'user_lname' => 'required|string|max:255', 'user_password' => 'required|string|max:1024']);
+            $context = app(\App\Tenancy\CompanyContext::class);
+            if ($context->ready()) {
+                // Preserve old Company #1 sign-ins during the rollout; the new form always asks for the code.
+                $code = strtoupper(trim($data['company_code'] ?? config('tenancy.legacy_code', 'AASHISH')));
+                $company = \DB::table('companies')->where('code', $code)->where('status', 'active')->first();
+                $context->id = $company ? (int)$company->id : null;
+            }
             $user = User::where('user_lname', $data['user_lname'])->first();
             // Always do a bcrypt check, including unknown accounts, to reduce timing disclosure.
             $hash = $user?->user_password ?? \Illuminate\Support\Facades\Cache::rememberForever('auth.dummy-hash', fn () => Hash::make(\Illuminate\Support\Str::random(64)));
@@ -34,17 +41,23 @@ class LoginController extends Controller
             return redirect()->intended(route('user.projects'));
         }
 
-        return view('user.login.login', ['set' => 'login']);
+        return view('user.login.login', ['set' => 'login', 'companyReady'=>app(\App\Tenancy\CompanyContext::class)->ready()]);
     }
 
     public function forgot_password(Request $request)
     {
+        $context=app(\App\Tenancy\CompanyContext::class);
+        if ($context->ready() && !$request->filled('company_code') && $request->isMethod('post')) {
+            $company=\DB::table('companies')->where('code',config('tenancy.legacy_code'))->where('status','active')->first();
+            $context->id=$company ? (int)$company->id : null;
+        }
         if ($request->isMethod('post')) {
             $data = $request->validate(['user_email' => 'required|string|email|max:255']);
             try {
                 Password::sendResetLink(['user_email' => $data['user_email'], 'user_status' => 1], function (User $user, string $token) {
                     \Helper::mailConfig();
-                    $path = route('user.reset_password', [], false).'#token='.$token;
+                    $company=app(\App\Tenancy\CompanyContext::class)->ready() ? \DB::table('companies')->where('id',$user->company_id)->value('code') : null;
+                    $path = route('user.reset_password', [], false).'#'.http_build_query(['token'=>$token,'company_code'=>$company]);
                     Mail::to($user->user_email)->send(new ResetAccountPassword(rtrim(config('app.url'), '/').$path));
                 });
             } catch (\Throwable $e) {
@@ -60,6 +73,11 @@ class LoginController extends Controller
 
     public function reset_password(Request $request)
     {
+        $context=app(\App\Tenancy\CompanyContext::class);
+        if ($context->ready() && !$request->filled('company_code') && $request->isMethod('post')) {
+            $company=\DB::table('companies')->where('code',config('tenancy.legacy_code'))->where('status','active')->first();
+            $context->id=$company ? (int)$company->id : null;
+        }
         if ($request->isMethod('post')) {
             $data = $request->validate([
                 'user_email' => 'required|string|email|max:255', 'token' => 'required|string|size:64',

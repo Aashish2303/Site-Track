@@ -11,16 +11,22 @@ class PrivateUploads
 {
     public const DIRECTORIES = ['profile', 'vendor', 'issue', 'quotation'];
 
+    public function path(string $kind, string $name): string
+    {
+        $id=app(\App\Tenancy\CompanyContext::class)->id;
+        return ($id && $id!==1 ? 'companies/'.$id.'/' : '').$kind.'/'.$name;
+    }
+
     public function store(UploadedFile $file, string $kind): string
     {
         if (in_array($file->getMimeType(), ['image/jpeg', 'image/png', 'image/webp'], true)) {
             $name = Str::random(40).'.jpg';
-            Storage::disk('personal')->put($kind.'/'.$name, $this->imageBytes($file->getRealPath()));
+            Storage::disk('personal')->put($this->path($kind,$name), $this->imageBytes($file->getRealPath()));
 
             return $name;
         }
 
-        return basename($file->store($kind, 'personal'));
+        return basename($file->store(dirname($this->path($kind,'file')), 'personal'));
     }
 
     public function imageBytes(string $path): string
@@ -66,15 +72,15 @@ class PrivateUploads
             return null;
         }
 
-        return public_path('assets/admin/uploads/'.$kind.'/'.$name);
+        return public_path('assets/admin/uploads/'.$this->path($kind,$name));
     }
 
     public function migrate(string $kind, string $name): void
     {
         $legacy = $this->legacyPath($kind, $name);
         if ($legacy && is_file($legacy) && ! is_link($legacy)) {
-            if (! Storage::disk('personal')->exists($kind.'/'.$name)) {
-                Storage::disk('personal')->put($kind.'/'.$name, file_get_contents($legacy));
+            if (! Storage::disk('personal')->exists($this->path($kind,$name))) {
+                Storage::disk('personal')->put($this->path($kind,$name), file_get_contents($legacy));
             }
             unlink($legacy);
         }
@@ -85,7 +91,7 @@ class PrivateUploads
         if (! $name || ! $this->legacyPath($kind, $name)) {
             return;
         }
-        Storage::disk('personal')->delete($kind.'/'.$name);
+        Storage::disk('personal')->delete($this->path($kind,$name));
         $legacy = $this->legacyPath($kind, $name);
         if (is_file($legacy) && ! is_link($legacy)) {
             unlink($legacy);

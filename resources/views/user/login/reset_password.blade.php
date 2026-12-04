@@ -19,6 +19,7 @@
         <form action="{{ route('user.reset_password.submit') }}" method="post" class="st-auth-form">
             @csrf
             <input type="hidden" id="reset_token" name="token" value="{{ $token }}">
+            @if(app(\App\Tenancy\CompanyContext::class)->ready())<input type="hidden" id="reset_company_code" name="company_code" value="{{ request('company_code') }}">@endif
             <span class="st-eyebrow">Account recovery</span><h2>Choose a new password.</h2>
             <p class="st-auth-form-intro">Use at least 12 characters, including a letter and a number.</p>
             <div class="st-auth-field"><label class="form-label" for="user_email">Email address</label><input id="user_email" type="email" name="user_email" value="{{ $email }}" class="form-control" autocomplete="email" required></div>

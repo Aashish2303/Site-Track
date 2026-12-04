@@ -28,6 +28,7 @@
         ['user.category', 'Work categories', 'category'], ['user.units', 'Units', 'units'],
         ['user.issue_category', 'Issue categories', 'issue_category'], ['user.qms', 'QMS reports', 'qms'],
         ['user.users', 'Users', 'users'], ['user.roles', 'Roles & permissions', 'roles'],
+        ['user.company', 'Company workspace', 'company'],
         ['user.settings', 'Settings', 'settings'], ['user.email_config_settings', 'Email settings', 'email_config_settings'],
     ];
     $canNavigate = function ($route) {

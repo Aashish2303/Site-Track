@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Role extends Model
 {
+    protected $casts = ['is_company_admin'=>'boolean'];
     protected $table = 'roles';
 
     protected $primaryKey = 'role_id';

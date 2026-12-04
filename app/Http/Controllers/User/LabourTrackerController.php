@@ -285,9 +285,8 @@ class LabourTrackerController extends Controller
 
         $data['subcontractors'] = Subcontractor::where('subcontractor_status',1)->orderby('subcontractor_name','asc')->get();
 
-        $where_incharge['user_role'] = 7;
         $where_incharge['user_status'] = 1;
-        $data['incharges'] = User::where($where_incharge)->orderby('user_name','asc')->get();
+        $data['incharges'] = User::siteRole('incharge')->where($where_incharge)->orderby('user_name','asc')->get();
 
         $data['set'] = 'labour_trackers';
         return view('user.labour_tracker.add_labour_tracker',$data);
@@ -386,9 +385,8 @@ class LabourTrackerController extends Controller
 
         $data['subcontractors'] = Subcontractor::where('subcontractor_status',1)->orderby('subcontractor_name','asc')->get();
 
-        $where_incharge['user_role'] = 7;
         $where_incharge['user_status'] = 1;
-        $data['incharges'] = User::where($where_incharge)->orderby('user_name','asc')->get();
+        $data['incharges'] = User::siteRole('incharge')->where($where_incharge)->orderby('user_name','asc')->get();
 
         $data['set'] = 'labour_trackers';
         return view('user.labour_tracker.edit_labour_tracker',$data);

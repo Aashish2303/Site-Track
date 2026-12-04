@@ -21,6 +21,13 @@
             <span class="st-eyebrow">Your workspace awaits</span>
             <h2>Welcome back.</h2>
             <p class="st-auth-form-intro">A little clarity goes a long way.<br>Sign in to pick up where you left off.</p>
+            @if($companyReady ?? false)
+            <div class="st-auth-field">
+                <label class="form-label" for="company_code">Company code</label>
+                <input id="company_code" name="company_code" class="form-control" value="{{ old('company_code') }}" placeholder="e.g. AASHISH" maxlength="24" autocomplete="organization" required style="text-transform:uppercase">
+                @error('company_code')<span class="st-field-error">{{ $message }}</span>@enderror
+            </div>
+            @endif
             <div class="st-auth-field">
                 <label class="form-label" for="user_lname">Username</label>
                 <input id="user_lname" type="text" name="user_lname" value="{{ old('user_lname') }}" class="form-control" autocomplete="username" placeholder="Enter your username" aria-describedby="user_lname_error" required>
@@ -35,6 +42,7 @@
                 <div id="user_password_error" aria-live="polite">@error('user_password')<span class="st-field-error">{{ $message }}</span>@enderror</div>
             </div>
             <div class="st-auth-options"><a href="{{ route('user.forgot_password') }}">Forgot your password?</a></div>
+            @if($companyReady ?? false)<p>New company? <a href="{{ route('user.signup') }}">Create your workspace</a></p>@endif
             <button type="submit" name="submit" value="submit" class="btn btn-primary">Sign in to your workspace <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
             <p class="st-auth-legal">Projects. People. Progress.<br>All in one place with {{ Request()->settings->settings_title }}.</p>
         </form>
