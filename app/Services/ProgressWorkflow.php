@@ -60,7 +60,7 @@ class ProgressWorkflow
                     'reviewer_id' => null, 'reviewed_at' => null, 'note' => null,
                 ]);
                 foreach ($request->file('photos', []) as $photo) {
-                    $path = 'progress-evidence/'.\Illuminate\Support\Str::random(40).'.jpg';
+                    $path = 'companies/'.app(\App\Tenancy\CompanyContext::class)->id.'/progress-evidence/'.\Illuminate\Support\Str::random(40).'.jpg';
                     Storage::disk('evidence')->put($path, app(PrivateUploads::class)->imageBytes($photo->getRealPath())); $stored[] = $path;
                     DB::table('progress_photos')->insert(['progress_id' => $entry->dprogress_id,
                         'path' => $path, 'mime' => 'image/jpeg', 'uploaded_by' => Auth::id(), 'uploaded_at' => now()]);

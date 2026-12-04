@@ -20,6 +20,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->scoped(\App\Tenancy\CompanyContext::class);
+        \Illuminate\Database\Connection::resolverFor('mysql', fn ($pdo, $database, $prefix, $config) => new \App\Tenancy\CompanyMySqlConnection($pdo, $database, $prefix, $config));
+        \Illuminate\Database\Connection::resolverFor('sqlite', fn ($pdo, $database, $prefix, $config) => new \App\Tenancy\CompanySqliteConnection($pdo, $database, $prefix, $config));
         $this->app->singleton('log', fn ($app) => new PrivacyLogManager($app));
         Facade::clearResolvedInstance('log');
         $this->app->booted(function () {

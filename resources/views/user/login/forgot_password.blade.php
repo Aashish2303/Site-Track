@@ -22,6 +22,9 @@
             <h2>Account help.</h2>
             <p class="st-auth-form-intro">Enter your registered email address to receive a password reset link.</p>
             <div class="st-auth-field">
+                @if(app(\App\Tenancy\CompanyContext::class)->ready())
+                <label class="form-label" for="company_code">Company code</label><input id="company_code" name="company_code" class="form-control mb-3" value="{{ old('company_code') }}" maxlength="24" required>
+                @endif
                 <label class="form-label" for="user_email">Email address</label>
                 <input id="user_email" type="email" name="user_email" value="{{ old('user_email') }}" class="form-control" autocomplete="email" placeholder="you@company.com" aria-describedby="user_email_error" required>
                 <div id="user_email_error" aria-live="polite">@error('user_email')<span class="st-field-error">{{ $message }}</span>@enderror</div>

@@ -54,7 +54,8 @@ class RouteServiceProvider extends ServiceProvider
         };
         RateLimiter::for('login', function (Request $request) use ($response) {
             $name = $request->input('user_lname', '');
-            $account = hash_hmac('sha256', mb_strtolower(is_string($name) ? mb_substr($name, 0, 255) : 'invalid'), config('app.key'));
+            $code = $request->input('company_code', 'AASHISH');
+            $account = hash_hmac('sha256', (is_string($code) ? strtoupper($code) : 'invalid').':'.mb_strtolower(is_string($name) ? mb_substr($name, 0, 255) : 'invalid'), config('app.key'));
 
             return [
                 Limit::perMinutes(15, 5)->by('login-pair:'.$account.':'.hash_hmac('sha256', (string) $request->ip(), config('app.key')))->response($response),
@@ -71,6 +72,10 @@ class RouteServiceProvider extends ServiceProvider
                 Limit::perHour(3)->by('recovery-account:'.$account)->response($response),
             ];
         });
+        RateLimiter::for('company-signup', fn (Request $request) => [
+            Limit::perHour(3)->by('signup:'.hash_hmac('sha256', (string)$request->ip(), config('app.key')))->response($response),
+            Limit::perDay(10)->by('signup-day:'.hash_hmac('sha256', (string)$request->ip(), config('app.key')))->response($response),
+        ]);
         RateLimiter::for('reset-token', fn (Request $request) => Limit::perHour(3)->by('reset-token-ip:'.hash_hmac('sha256', (string) $request->ip(), config('app.key')))->response($response));
         RateLimiter::for('password-change', fn (Request $request) => $request->isMethod('post')
             ? Limit::perMinute(5)->by('password-change:'.$request->user()->user_id)->response($response)

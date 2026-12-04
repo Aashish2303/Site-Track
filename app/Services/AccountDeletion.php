@@ -18,10 +18,15 @@ class AccountDeletion
     {
         DB::transaction(function () use ($user) {
             // Lock administrator rows in a common order so concurrent erasures cannot remove the last two admins.
-            $administrators = User::where('user_role', 1)->where('user_status', 1)->orderBy('user_id')->lockForUpdate()->get(['user_id']);
+            $adminRoles = app(\App\Tenancy\CompanyContext::class)->ready()
+                ? DB::table('roles')->where('is_company_admin', true)->pluck('role_id') : collect([1]);
+            $administrators = User::whereIn('user_role', $adminRoles)->where('user_status', 1)->orderBy('user_id')->lockForUpdate()->get(['user_id']);
             $user = User::whereKey($user->user_id)->lockForUpdate()->firstOrFail();
-            if ((int) $user->user_role === 1 && $administrators->count() <= 1) {
+            if ($user->isCompanyAdmin() && $administrators->count() <= 1) {
                 throw ValidationException::withMessages(['confirmation' => 'Create another active administrator before deleting this account.']);
+            }
+            if ($user->is_platform_admin) {
+                throw ValidationException::withMessages(['confirmation'=>'Transfer platform administration before deleting this account.']);
             }
             $id = (int) $user->user_id;
             $identities = array_values(array_filter([$user->user_email, $user->user_phone, $user->user_name, $user->user_lname], fn ($s) => is_string($s) && mb_strlen($s) >= 3));
@@ -98,6 +103,10 @@ class AccountDeletion
             }
             $this->deleteSessions($id);
             DB::table('users')->where('user_id', $id)->delete();
+            if (app(\App\Tenancy\CompanyContext::class)->ready() && !DB::table('users')->where('user_email',$user->user_email)->exists()) {
+                DB::table('company_email_owners')->where('company_id',$user->company_id)
+                    ->where('email_hash',hash('sha256',strtolower(trim($user->user_email))))->delete();
+            }
         });
     }
 

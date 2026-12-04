@@ -26,6 +26,8 @@
                     @if(Helper::userHasPermission('user.settings'))
                     <a href="{{ route('user.settings') }}" class="dropdown-item"><i class="ti ti-settings me-2" aria-hidden="true"></i>Settings</a>
                     @endif
+                    @if(app(\App\Tenancy\CompanyContext::class)->ready() && Auth::user()->isCompanyAdmin())<a class="dropdown-item" href="{{ route('user.company') }}">Company workspace</a>@endif
+                    @if(Auth::user()->is_platform_admin)<a class="dropdown-item" href="{{ route('user.platform') }}">Platform administration</a>@endif
                     <div class="pt-2 mt-2 border-top"><a href="{{ route('user.logout') }}" class="dropdown-item text-danger"><i class="ti ti-logout me-2" aria-hidden="true"></i>Sign out</a></div>
                 </div>
             </div>
