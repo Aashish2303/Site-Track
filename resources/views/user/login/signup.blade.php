@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Create your company · SiteTrack Pro</title>
+<html lang="en" data-bs-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Create your company · SiteTrack Pro</title>
 <link rel="stylesheet" href="{{ asset('assets/admin/css/bootstrap.min.css') }}"><link rel="stylesheet" href="{{ asset('assets/admin/css/style.css') }}">@include('user.partials.core-style')</head>
 <body class="st-auth"><div class="st-auth-shell">@include('user.partials.auth-story')
 <main class="st-auth-form-area"><form method="post" action="{{ route('user.signup.submit') }}" class="st-auth-form">@csrf

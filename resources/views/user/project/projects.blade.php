@@ -20,7 +20,7 @@
             <div class="st-progress-label"><span>Approved progress</span><strong>{{ $approved }}%</strong></div><div class="st-project-progress" role="progressbar" aria-label="Approved progress" aria-valuenow="{{ $approved }}" aria-valuemin="0" aria-valuemax="{{ max(100, $approved) }}"><span style="width:{{ min(100, max(0, $approved)) }}%"></span></div>
             <p class="st-reported-summary">Reported: {{ $reported }}% @if($reported > 100)<span class="badge badge-soft-warning">Exceeds BOQ</span>@endif</p>
             <div class="st-project-meta"><span>BOQ ITEMS<strong>{{ $stats->items ?? 0 }}</strong></span><span>SITE ENGINEER<strong>{{ $project->engineer?->user_name ?? 'Not assigned' }}</strong></span></div>
-            @if(Helper::userHasPermission('user.view_project'))<form action="{{ route('user.select_project') }}" method="POST">@csrf<input type="hidden" name="project_id" value="{{ $project->project_id }}"><button class="btn btn-primary w-100" type="submit">Open project dashboard <i class="ti ti-arrow-right" aria-hidden="true"></i></button></form>@endif
+            @if(Helper::userHasPermission('user.view_project'))<form action="{{ route('user.select_project') }}" method="POST">@csrf<input type="hidden" name="project_id" value="{{ $project->project_id }}"><button class="btn btn-primary w-100" type="submit">Open project dashboard </button></form>@endif
             @if(Helper::userHasPermission('user.edit_project'))<a class="st-project-edit" href="{{ route('user.edit_project', $project->project_id) }}">Edit project details</a>@endif
         </div></article>
         @empty<div class="card"><div class="card-body st-empty"><h5>No projects found</h5><p>Try another search or add your first project.</p></div></div>@endforelse

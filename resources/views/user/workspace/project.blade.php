@@ -2,7 +2,8 @@
 @section('title', $project->project_name.' - '.Request()->settings->settings_title)
 @section('contents')
 <div class="content">
-    <div class="st-page-intro"><span class="st-eyebrow">PROJECT WORKSPACE</span><h1>{{ $project->project_name }}</h1><p>{{ $project->project_location }} · {{ $project->client?->client_name ?? 'Client not assigned' }}</p></div>
+    <div class="st-page-intro"><div class="fd-date">{{ now()->format('l, d F Y') }}</div><h1>Your site. Your workspace<span class="fd-orange">.</span></h1><p>The day’s work, the people behind it, and the details that matter.</p></div>
+    <section class="fd-workspace-banner" aria-label="Project overview"><div class="fd-hero"><img src="{{ asset('assets/admin/images/field-desk/construction.jpg') }}" alt=""><div class="fd-hero-top"><span>SITE IN FOCUS</span><span>{{ [1 => 'Active', 2 => 'On hold', 3 => 'Completed'][$project->project_status] ?? 'Project workspace' }}</span></div><h2>{{ $project->project_name }}</h2><p>{{ $project->project_location }} · {{ $project->client?->client_name ?? 'Client not assigned' }}</p><span class="fd-hero-caption">Construction image · illustrative</span></div><div class="fd-workspace-meta"><span>Site engineer<strong>{{ $project->engineer?->user_name ?? 'Not assigned' }}</strong></span><span>BOQ items<strong>{{ $boqs->count() }}</strong></span><span>Start date<strong>{{ $project->project_start ? date('d M Y', strtotime($project->project_start)) : 'Not set' }}</strong></span><span>Target date<strong>{{ $project->project_end ? date('d M Y', strtotime($project->project_end)) : 'Not set' }}</strong></span></div></section>
     @php
         $links = [
             ['user.daily_works', 'ti-calendar', 'Daily work reports', 'Plan and record the day’s work.'],
@@ -22,7 +23,7 @@
             'user.labour_payments' => \App\Services\WorkflowAccess::can($route),
             default => Helper::userHasPermission($route),
         }; @endphp
-        @if($allowed)<a href="{{ route($route) }}" class="card st-workspace-link"><div class="card-body"><i class="ti {{ $icon }}" aria-hidden="true"></i><h5>{{ $label }}</h5><p>{{ $description }}</p><span>Open <i class="ti ti-arrow-up-right" aria-hidden="true"></i></span></div></a>@endif
+        @if($allowed)<a href="{{ route($route) }}" class="card st-workspace-link"><div class="card-body"><i class="ti {{ $icon }}" aria-hidden="true"></i><h5>{{ $label }}</h5><p>{{ $description }}</p><span>Open </span></div></a>@endif
     @endforeach
     </div>
     <div class="d-flex flex-wrap gap-2 mb-4">

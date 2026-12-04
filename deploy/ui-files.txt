@@ -12,3 +12,5 @@ resources/views/user/partials/sidebar.blade.php
 resources/views/user/partials/auth-story.blade.php
 resources/views/user/partials/brand.blade.php
 resources/views/user/partials/core-style.blade.php
+public/assets/admin/css/sitetrack-field-desk.css
+public/assets/admin/images/field-desk/construction.jpg
