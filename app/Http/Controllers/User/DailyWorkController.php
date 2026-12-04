@@ -200,9 +200,8 @@ class DailyWorkController extends Controller
 
         $data['subcontractors'] = Subcontractor::where('subcontractor_status',1)->orderby('subcontractor_name','asc')->get();
 
-        $where_incharge['user_role'] = 7;
         $where_incharge['user_status'] = 1;
-        $data['incharges'] = User::where($where_incharge)->orderby('user_name','asc')->get();
+        $data['incharges'] = User::siteRole('incharge')->where($where_incharge)->orderby('user_name','asc')->get();
 
         $data['set'] = 'daily_works';
         return view('user.daily_work.add_daily_work',$data);
@@ -270,9 +269,8 @@ class DailyWorkController extends Controller
 
         $data['subcontractors'] = Subcontractor::where('subcontractor_status',1)->orderby('subcontractor_name','asc')->get();
 
-        $where_incharge['user_role'] = 7;
         $where_incharge['user_status'] = 1;
-        $data['incharges'] = User::where($where_incharge)->orderby('user_name','asc')->get();
+        $data['incharges'] = User::siteRole('incharge')->where($where_incharge)->orderby('user_name','asc')->get();
 
         $data['set'] = 'daily_works';
         return view('user.daily_work.edit_daily_work',$data);

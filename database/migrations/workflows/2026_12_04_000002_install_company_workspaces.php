@@ -51,6 +51,12 @@ return new class extends Migration {
             Schema::table('roles', fn (Blueprint $t) => $t->boolean('is_company_admin')->default(false));
             DB::table('roles')->where('role_id', 1)->update(['is_company_admin'=>true]);
         }
+        if (!Schema::hasColumn('roles', 'role_key')) {
+            Schema::table('roles', fn (Blueprint $t) => $t->string('role_key',32)->nullable()->index());
+        }
+        foreach ([1=>'admin',2=>'md',3=>'engineer',4=>'sales',5=>'qms',6=>'accounts',7=>'incharge'] as $id=>$key) {
+            DB::table('roles')->where('company_id',1)->where('role_id',$id)->whereNull('role_key')->update(['role_key'=>$key]);
+        }
         // Explicit bootstrap identity only. Newly signed-up admins never receive platform access.
         DB::table('users')->where('company_id', 1)->where('user_lname', 'admin')->where('user_role', 1)->where('user_status', 1)->update(['is_platform_admin'=>true]);
         if (!Schema::hasTable('company_installations')) {

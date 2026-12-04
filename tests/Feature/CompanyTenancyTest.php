@@ -160,7 +160,7 @@ class CompanyTenancyTest extends TestCase
         $this->post('/signup',$data)->assertRedirect(route('user.company'));
         $user=Auth::user();$this->assertNotSame(1,$user->company_id);$this->assertFalse($user->is_platform_admin);
         app(CompanyContext::class)->forCompany($user->company_id,function () use ($user) {
-            $this->assertTrue($user->isCompanyAdmin());$this->assertSame(6,DB::table('roles')->count());
+            $this->assertTrue($user->isCompanyAdmin());$this->assertSame(7,DB::table('roles')->count());
             $this->assertSame(1,DB::table('users')->count());$this->assertSame(0,DB::table('projects')->count());
             $this->assertSame(0,DB::table('clients')->count());$this->assertSame(0,DB::table('vendors')->count());
             $this->assertGreaterThan(10,DB::table('units')->count());
@@ -168,6 +168,40 @@ class CompanyTenancyTest extends TestCase
         });
         $this->get('/user/company')->assertOk()->assertSee($data['company_code']);
         $this->get('/platform')->assertForbidden();
+    }
+
+    public function test_a_new_company_can_add_its_team_client_and_first_project_with_boq(): void
+    {
+        $this->post('/signup',$this->signupData('FIRST'.strtoupper(Str::random(7))))->assertSessionHasNoErrors();
+        $owner=Auth::user(); $members=[];
+        foreach (['engineer','incharge'] as $key) {
+            $role=DB::table('roles')->where('company_id',$owner->company_id)->where('role_key',$key)->value('role_id');
+            $this->post('/user/add_user',['submit'=>1,'user_role'=>$role,'user_name'=>'Workspace '.$key,'user_lname'=>$key,
+                'user_email'=>strtolower(Str::random(12)).'@example.test','user_phone'=>'9900000000','user_password'=>$this->password])
+                ->assertSessionHasNoErrors()->assertSessionHas('success','User Added Successfully');
+            $members[$key]=DB::table('users')->where('company_id',$owner->company_id)->where('user_lname',$key)->value('user_id');
+        }
+        $this->get('/user/add_project')->assertOk()->assertSee('Workspace engineer');
+        $this->post('/user/add_client',['submit'=>1,'client_name'=>'New workspace client','client_email'=>'client@example.test',
+            'client_phone'=>'9900000001','client_address'=>'Hyderabad'])->assertSessionHasNoErrors()->assertSessionHas('success','Client Added Successfully');
+        $client=DB::table('clients')->where('company_id',$owner->company_id)->value('client_id');
+        $sheet=new \PhpOffice\PhpSpreadsheet\Spreadsheet;
+        $sheet->getActiveSheet()->fromArray([['No','Item','Unit','Quantity','Rate','Notes'],[1,'First site masonry','Sqm',10,100,'Workspace BOQ']]);
+        $path=tempnam(sys_get_temp_dir(),'company-boq-');
+        try {
+            (new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($sheet))->save($path);
+            $this->post('/user/add_project',['submit'=>1,'project_name'=>'First workspace site','project_location'=>'Hyderabad',
+                'project_client'=>$client,'project_engineer'=>$members['engineer'],'project_start'=>'2026-12-04',
+                'project_end'=>'2027-12-04','project_budget'=>1000,
+                'boq_file'=>new \Illuminate\Http\UploadedFile($path,'boq.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',null,true)])
+                ->assertSessionHasNoErrors()->assertSessionHas('success','Project Added Successfully');
+        } finally { if (is_file($path)) { unlink($path); } }
+        $site=DB::table('projects')->where('company_id',$owner->company_id)->first();
+        $this->assertNotNull($site);
+        $this->assertDatabaseHas('project_boqs',['company_id'=>$owner->company_id,'pboq_project'=>$site->project_id,'pboq_unit'=>'Sqm']);
+        $this->post('/user/workspace/select',['project_id'=>$site->project_id])->assertRedirect();
+        $this->get('/user/add_daily_work')->assertOk()->assertSee('Workspace incharge');
+        $this->actingAs($this->owner)->postJson('/user/get_projects')->assertOk()->assertDontSee('First workspace site');
     }
 
     public function test_signup_cannot_choose_privileges_or_reuse_an_existing_identity(): void

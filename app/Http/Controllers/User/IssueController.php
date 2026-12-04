@@ -201,9 +201,8 @@ class IssueController extends Controller
 
         $data['categories'] = IssueCategory::where('icategory_status',1)->orderby('icategory_name','asc')->get();
 
-        $where_engineer['user_role'] = 3;
         $where_engineer['user_status'] = 1;
-        $data['engineers'] = User::where($where_engineer)->orderby('user_name','asc')->get();
+        $data['engineers'] = User::siteRole('engineer')->where($where_engineer)->orderby('user_name','asc')->get();
 
         $data['set'] = 'issues';
         return view('user.issue.add_issue',$data);
@@ -274,9 +273,8 @@ class IssueController extends Controller
 
         $data['categories'] = IssueCategory::where('icategory_status',1)->orderby('icategory_name','asc')->get();
 
-        $where_engineer['user_role'] = 3;
         $where_engineer['user_status'] = 1;
-        $data['engineers'] = User::where($where_engineer)->orderby('user_name','asc')->get();
+        $data['engineers'] = User::siteRole('engineer')->where($where_engineer)->orderby('user_name','asc')->get();
 
         $data['set'] = 'issues';
         return view('user.issue.edit_issue',$data);

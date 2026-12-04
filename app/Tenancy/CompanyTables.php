@@ -22,7 +22,7 @@ class CompanyTables
     public const REFERENCES = [
         'users'=>['user_role'=>'roles'], 'role_permissions'=>['rpermission_role'=>'roles'],
         'projects'=>['project_client'=>'clients','project_engineer'=>'users'],
-        'project_boqs'=>['pboq_project'=>'projects','pboq_unit'=>'units'],
+        'project_boqs'=>['pboq_project'=>'projects'],
         'daily_works'=>['dwork_project'=>'projects','dwork_category'=>'category','dwork_subcontractor'=>'subcontractors','dwork_incharge'=>'users'],
         'daily_progress'=>['dprogress_project'=>'projects','dprogress_category'=>'category','dprogress_boq'=>'project_boqs','dprogress_subcontractor'=>'subcontractors','dprogress_incharge'=>'users'],
         'materials'=>['material_category'=>'material_category','material_unit'=>'units'],

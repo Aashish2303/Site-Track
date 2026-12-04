@@ -22,8 +22,8 @@ class CompanyOnboarding
             return $context->forCompany($company, function () use ($input, $email, $company, $context) {
                 $now = now()->format('Y-m-d H:i:s');
                 $roles = [];
-                foreach (['admin'=>'Administrator','md'=>'Managing Director','engineer'=>'Site Engineer','sales'=>'Sales / Procurement','qms'=>'QMS / Quality','accounts'=>'Accounts / Finance'] as $key=>$name) {
-                    $roles[$key] = $context->system(fn () => DB::table('roles')->insertGetId(['company_id'=>$company,'role_name'=>$name,
+                foreach (['admin'=>'Administrator','md'=>'Managing Director','engineer'=>'Site Engineer','sales'=>'Sales / Procurement','qms'=>'QMS / Quality','accounts'=>'Accounts / Finance','incharge'=>'Site Incharge'] as $key=>$name) {
+                    $roles[$key] = $context->system(fn () => DB::table('roles')->insertGetId(['company_id'=>$company,'role_name'=>$name,'role_key'=>$key,
                         'is_company_admin'=>$key==='admin','role_added_on'=>$now,'role_updated_on'=>$now,'role_added_by'=>0,'role_updated_by'=>0,'role_status'=>1]));
                     foreach (DB::table('module_permissions')->where('mpermission_status', 1)->get() as $permission) {
                         if ($this->allows($key, $permission->mpermission_slug)) {
@@ -58,6 +58,7 @@ class CompanyOnboarding
         if ($role==='admin') { return true; }
         if (preg_match('/(?:user|role|settings|email_config|delete_account)/', substr($slug, 5))) { return false; }
         if ($role==='md') { return true; }
+        if ($role==='incharge') { $role='engineer'; }
         $map = [
             'engineer'=>'projects|project_workspace|view_project|select_project|daily_work|daily_progress|boq|assign_material|return_material|material|stock|indent|labour_tracker|issue',
             'sales'=>'projects|view_project|select_project|material|stock|order|indent|quotation|vendor',

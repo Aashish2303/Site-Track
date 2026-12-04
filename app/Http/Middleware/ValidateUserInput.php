@@ -37,6 +37,7 @@ class ValidateUserInput
             $rules['company_id'] = 'prohibited';
             $rules['is_platform_admin'] = 'prohibited';
             $rules['is_company_admin'] = 'prohibited';
+            $rules['role_key'] = 'prohibited';
             foreach (['user_image', 'issue_image', 'settings_logo', 'settings_wlogo', 'settings_favicon'] as $image) {
                 $rules[$image] = 'nullable|file|image|mimes:jpg,jpeg,png,webp,ico|max:2048';
             }

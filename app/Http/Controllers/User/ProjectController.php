@@ -228,9 +228,8 @@ class ProjectController extends Controller
 
         $data['clients'] = Client::where('client_status',1)->orderby('client_name','asc')->get();
 
-        $where_engineer['user_role'] = 3;
         $where_engineer['user_status'] = 1;
-        $data['engineers'] = User::where($where_engineer)->orderby('user_name','asc')->get();
+        $data['engineers'] = User::siteRole('engineer')->where($where_engineer)->orderby('user_name','asc')->get();
 
         $data['set'] = 'projects';
         return view('user.project.add_project',$data);
@@ -296,9 +295,8 @@ class ProjectController extends Controller
 
         $data['clients'] = Client::where('client_status',1)->orderby('client_name','asc')->get();
 
-        $where_engineer['user_role'] = 3;
         $where_engineer['user_status'] = 1;
-        $data['engineers'] = User::where($where_engineer)->orderby('user_name','asc')->get();
+        $data['engineers'] = User::siteRole('engineer')->where($where_engineer)->orderby('user_name','asc')->get();
 
         $data['set'] = 'projects';
         return view('user.project.edit_project',$data);

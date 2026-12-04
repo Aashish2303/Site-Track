@@ -64,7 +64,7 @@ class CompanyQueryBuilder extends Builder
         if (isset($values['company_id']) && (int)$values['company_id'] !== $context->id) {
             throw ValidationException::withMessages(['company_id'=>'The record belongs to another company.']);
         }
-        foreach (['is_platform_admin', 'is_company_admin'] as $protected) {
+        foreach (['is_platform_admin', 'is_company_admin', 'role_key'] as $protected) {
             if (array_key_exists($protected, $values)) { abort(403); }
         }
         if ($source[0]==='users' && isset($values['user_email']) && trim($values['user_email'])!=='') {

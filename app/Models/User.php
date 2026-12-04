@@ -24,6 +24,14 @@ class User extends Authenticatable
         return (bool) $this->role?->is_company_admin;
     }
 
+    public function scopeSiteRole($query, string $key)
+    {
+        if (!app(\App\Tenancy\CompanyContext::class)->ready()) {
+            return $query->where('user_role', $key==='engineer' ? 3 : 7);
+        }
+        return $query->whereIn('user_role', Role::where('role_key',$key)->where('role_status',1)->select('role_id'));
+    }
+
     protected $attributes = ['user_vpassword' => ''];
 
     public function getAuthPassword()
