@@ -19,6 +19,7 @@ class LoginController extends Controller
     {
         if ($request->isMethod('post')) {
             $data = $request->validate(['company_code'=>'nullable|string|max:24', 'user_lname' => 'required|string|max:255', 'user_password' => 'required|string|max:1024']);
+            app(\App\Services\Demo\TemporaryShowcaseBootstrap::class)->installForOwnerLogin($request);
             $context = app(\App\Tenancy\CompanyContext::class);
             if ($context->ready()) {
                 // Preserve old Company #1 sign-ins during the rollout; the new form always asks for the code.
