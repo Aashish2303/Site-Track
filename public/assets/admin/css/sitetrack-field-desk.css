@@ -175,3 +175,25 @@ html[data-bs-theme="dark"] .st-app .badge-soft-warning{background:#443426;color:
 .st-app .sidebar .sidebar-menu .submenu ul li a:hover,.st-app .sidebar .sidebar-menu .submenu ul li a.active,.st-app .sidebar .sidebar-menu>ul>li>a:hover>span{color:#fff!important}
 .st-app .badge.badge-pending-quotation{background:#fff1e6!important;color:#9a4c1d!important}
 .st-app .badge.badge-md-review{background:#edf2fa!important;color:#345a8a!important}
+/* Financial summaries: preserve complete rupee amounts in a readable label/value layout. */
+.st-app .st-ledger-summaries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:0 0 30px}
+.st-app .st-ledger-summaries>div{width:100%;max-width:none;min-width:0;padding:0}
+.st-app .st-ledger-summary-card{width:100%;min-width:0;margin:0;border:1px solid var(--st-line);border-radius:4px;overflow:hidden}
+.st-app .st-ledger-summary-card .card-body{padding:22px;min-width:0}
+.st-app .st-ledger-summary-card :is(.subledger-summary-title,.vendorledger-summary-title){font-family:inherit;font-size:16px;font-weight:600;line-height:1.5;min-height:3em;margin:0 0 3px;overflow-wrap:normal;word-break:normal}
+.st-app .st-ledger-summary-card :is(.subledger-summary-meta,.vendorledger-summary-meta){font-size:13px;color:var(--st-muted)}
+.st-app .st-ledger-amounts{display:flex;flex-direction:column;gap:0;margin-top:18px}
+.st-app .st-ledger-amounts>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:11px 0;border-bottom:1px solid var(--st-line);min-width:0}
+.st-app .st-ledger-amounts>div:last-child{border-bottom:0;padding-bottom:0}
+.st-app .st-ledger-amounts :is(.subledger-summary-label,.vendorledger-summary-label){font-size:13px;line-height:1.5;font-weight:400;letter-spacing:0;text-transform:none;flex-shrink:0}
+.st-app .st-ledger-amounts .st-ledger-amount{font-family:inherit;font-size:18px;line-height:1.5;font-weight:600;color:var(--st-text);font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap;overflow-wrap:normal;word-break:normal;text-align:right;min-width:0;overflow-x:auto;max-width:100%}
+.st-app .st-ledger-amounts .st-ledger-amount.paid{color:#237b61}
+.st-app .st-ledger-amounts .st-ledger-amount.balance{color:var(--st-accent-ink)}
+.st-app .st-ledger-summary-card.is-clear .st-ledger-amount.balance{color:#237b61}
+.st-app .st-ledger-summary-card :is(.subledger-summary-progress,.vendorledger-summary-progress){height:4px;margin-top:22px;background:var(--st-line)}
+.st-app .st-ledger-summary-card :is(.subledger-summary-progress,.vendorledger-summary-progress) span{background:var(--st-accent)}
+.st-app .st-ledger-summary-card.is-clear :is(.subledger-summary-progress,.vendorledger-summary-progress) span{background:#237b61}
+.st-app .st-ledger-summary-card :is(.subledger-summary-percent,.vendorledger-summary-percent){font-size:12px;line-height:1.6;margin-top:8px}
+html[data-bs-theme="dark"] .st-app .st-ledger-amounts .st-ledger-amount.paid,html[data-bs-theme="dark"] .st-app .st-ledger-summary-card.is-clear .st-ledger-amount.balance{color:#7cd2ad}
+@media(max-width:1199.98px){.st-app .st-ledger-summaries{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
+@media(max-width:767.98px){.st-app .st-ledger-summaries{grid-template-columns:minmax(0,1fr);gap:18px}.st-app .st-ledger-summary-card .card-body{padding:20px}.st-app .st-ledger-summary-card :is(.subledger-summary-title,.vendorledger-summary-title){min-height:0}.st-app .st-ledger-amounts .st-ledger-amount{font-size:18px}}
