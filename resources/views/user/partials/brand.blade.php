@@ -6,7 +6,7 @@
 </span>
 @else
 <span class="st-brand-mark" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V9l8-5 8 5v10M8 19v-7h8v7M3 19h18M12 4v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg viewBox="0 0 32 40" fill="none"><path d="m3 12 13-8 13 8-13 8zM3 21l13 8 13-8M3 30l13 8 13-8" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg>
 </span>
 <span class="st-brand-copy"><strong>{{ Request()->settings->settings_title }}</strong><small>{{ ($inProjectWorkspace ?? false) ? 'Project workspace' : 'Company workspace' }}</small></span>
 @endif

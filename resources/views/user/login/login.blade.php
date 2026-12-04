@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en" data-bs-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -43,7 +43,7 @@
             </div>
             <div class="st-auth-options"><a href="{{ route('user.forgot_password') }}">Forgot your password?</a></div>
             @if($companyReady ?? false)<p>New company? <a href="{{ route('user.signup') }}">Create your workspace</a></p>@endif
-            <button type="submit" name="submit" value="submit" class="btn btn-primary">Sign in to your workspace <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+            <button type="submit" name="submit" value="submit" class="btn btn-primary">Sign in to your workspace </button>
             <p class="st-auth-legal">Projects. People. Progress.<br>All in one place with {{ Request()->settings->settings_title }}.</p>
         </form>
     </main>

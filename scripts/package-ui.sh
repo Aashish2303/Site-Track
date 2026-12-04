@@ -13,7 +13,7 @@ trap 'rm -f "$file_list"' EXIT
 {
     cat deploy/ui-files.txt
     git -c core.quotepath=false diff --name-only --diff-filter=ACMR "$baseline" -- \
-        resources/views/user public/assets/admin/css public/assets/admin/js public/assets/admin/fonts
+        resources/views/user public/assets/admin/css public/assets/admin/js public/assets/admin/fonts public/assets/admin/images/field-desk
 } | sed '/^[[:space:]]*$/d' | sort -u > "$file_list"
 
 # Validate the complete list before creating any output. Database files, uploads,
@@ -21,7 +21,7 @@ trap 'rm -f "$file_list"' EXIT
 while IFS= read -r source_file; do
     [[ "$source_file" =~ ^[A-Za-z0-9_./-]+$ && "$source_file" != *..* ]] || { echo "Invalid UI path: $source_file" >&2; exit 1; }
     case "$source_file" in
-        resources/views/user/*.blade.php|public/assets/admin/css/*.css|public/assets/admin/js/*.js|public/assets/admin/fonts/*.woff|public/assets/admin/fonts/*.woff2|public/assets/admin/fonts/*.ttf|public/assets/admin/fonts/*.otf|public/assets/admin/fonts/*/OFL.txt) ;;
+        resources/views/user/*.blade.php|public/assets/admin/css/*.css|public/assets/admin/js/*.js|public/assets/admin/fonts/*.woff|public/assets/admin/fonts/*.woff2|public/assets/admin/fonts/*.ttf|public/assets/admin/fonts/*.otf|public/assets/admin/fonts/*/OFL.txt|public/assets/admin/images/field-desk/*.jpg) ;;
         *) echo "Outside the UI deployment scope: $source_file" >&2; exit 1;;
     esac
     git ls-files --error-unmatch -- "$source_file" >/dev/null
