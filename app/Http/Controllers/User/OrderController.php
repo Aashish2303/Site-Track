@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\User;
 
+use Illuminate\Support\Facades\DB;
+
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Auth;
@@ -275,6 +277,7 @@ class OrderController extends Controller
 
         $data['deliveries'] = OrderDelivery::where('odelivery_order',$data['order']->order_id)->get();
 
+        $data['inspections'] = app(\App\Services\OperationsSchema::class)->ready() ? DB::table('delivery_cases')->where('order_id',$data['order']->order_id)->get()->keyBy('delivery_id') : collect();
         $data['total_delivery'] = Helper::orderStatus($data['order']->order_id);
 
         $data['set'] = 'orders';
@@ -283,6 +286,10 @@ class OrderController extends Controller
 
     public function add_order_delivery(Request $request)
     {
+        if(app(\App\Services\OperationsSchema::class)->ready()) {
+            app(\App\Services\DeliveryReceiptService::class)->save($request,(int)$request->route('id'));
+            return redirect()->back()->with('success','Delivery inspected; only accepted quantity entered central stock.');
+        }
         if($request->has('submit'))
         {
             $rules = ['odelivery_date' => 'required',

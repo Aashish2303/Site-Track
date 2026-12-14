@@ -3,3 +3,5 @@
 @else
 <p>Worker-shifts count crew attendance entries, not unique individual workers. Wages follow the recorded daily rate; overtime is workers × hours per worker × hourly rate. Closing balance = opening balance + wages + overtime − advances − payments. A negative balance is a prepaid credit. Existing contractor ledgers remain separate to avoid counting a payment twice.</p>
 @endif
+
+@if(($category??'')==='materials' && app(\App\Services\OperationsSchema::class)->ready())<p>Received includes confirmed transfers in. Returned includes transfers dispatched out; central stock is unchanged by site-to-site transfers.</p>@endif

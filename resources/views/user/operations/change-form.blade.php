@@ -1,0 +1,14 @@
+@php($record=$change??null)
+<form method="POST" action="{{ $record ? route('user.update_client_change',['id'=>$record->id]) : route('user.record_client_change') }}" enctype="multipart/form-data" class="row g-3">@include('user.operations.key')
+@if($record)<input type="hidden" name="revision" value="{{ old('revision',$record->revision) }}">@endif
+<div class="col-md-6"><label class="form-label" for="change-title">Extra work / requested change</label><input id="change-title" class="form-control" name="title" maxlength="200" value="{{ old('title',$record?->title) }}" required></div>
+<div class="col-md-6"><label class="form-label" for="change-location">Block / location</label><input id="change-location" class="form-control" name="location" maxlength="200" value="{{ old('location',$record?->location) }}"></div>
+<div class="col-12"><label class="form-label" for="change-description">What changed from the original scope?</label><textarea id="change-description" name="description" class="form-control" maxlength="5000" required>{{ old('description',$record?->description) }}</textarea></div>
+<div class="col-md-6"><label class="form-label" for="change-requester">Client / person requesting</label><input id="change-requester" class="form-control" name="requested_by" maxlength="160" value="{{ old('requested_by',$record?->requested_by) }}" required></div>
+<div class="col-md-6"><label class="form-label" for="change-date">Requested on</label><input id="change-date" class="form-control" name="requested_on" type="date" max="{{ date('Y-m-d') }}" value="{{ old('requested_on',$record?->requested_on??date('Y-m-d')) }}" required></div>
+<div class="col-md-4"><label class="form-label" for="change-quantity">Estimated quantity</label><input id="change-quantity" class="form-control" type="number" name="quantity" step="0.0001" min="0.0001" value="{{ old('quantity',$record?->quantity) }}" required></div>
+<div class="col-md-4"><label class="form-label" for="change-unit">Unit</label><select id="change-unit" class="form-select" name="unit" required>@foreach($units as $unit)<option value="{{ $unit }}" @selected(old('unit',$record?->unit)===$unit)>{{ $unit }}</option>@endforeach</select></div>
+@if(\App\Services\OperationsAccess::finance())<div class="col-md-4"><label class="form-label" for="change-rate">Estimated unit rate (INR, optional)</label><input id="change-rate" class="form-control" name="rate" type="number" min="0" step="0.0001" value="{{ old('rate',$record?->rate) }}"></div>@endif
+@if($record)<div class="col-12"><label class="form-label" for="change-reason">Reason for revision</label><textarea id="change-reason" name="reason" class="form-control" maxlength="2000" required>{{ old('reason') }}</textarea></div>@endif
+@include('user.operations.evidence')<div class="col-12"><button class="btn btn-primary">{{ $record ? 'Save revision' : 'Record proposed change' }}</button></div>
+</form>

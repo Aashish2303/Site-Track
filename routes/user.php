@@ -67,6 +67,7 @@ Route::middleware(['common'])->group(function () {
     Route::middleware(['checkuser','auth.session','checkpermission','privacyboundary','selectedproject','validateinput'])->group(function () {
 
         Route::prefix('user')->group(function () {
+            require __DIR__.'/operations.php';
             Route::get('company', [\App\Http\Controllers\User\CompanyController::class, 'index'])->name('company');
 
             Route::post('workspace/select', [\App\Http\Controllers\User\WorkspaceController::class, 'select'])->name('select_project');

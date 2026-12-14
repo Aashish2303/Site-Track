@@ -11,6 +11,12 @@ class RoleAccess
     private const PERSONAL = ['user.dashboard', 'user.profile', 'user.change_password', 'user.logout', 'user.leave_project', 'user.private_file', 'user.delete_account'];
 
     private const ALIASES = [
+        'user.update_client_change'=>['user.record_client_change'], 'user.update_measurement'=>['user.record_measurement'],
+        'user.transfer'=>['user.material_transfers'], 'user.client_change'=>['user.client_changes'],
+        'user.measurement'=>['user.measurements'], 'user.ra_bill'=>['user.ra_bills'],
+        'user.record_site_expense'=>['user.close_accountant_week'], 'user.record_accounting_attachment'=>['user.close_accountant_week'],
+        'user.delivery_case'=>['user.order_delivery'], 'user.record_supplier_response'=>['user.add_order_delivery'],
+        'user.operations_file'=>['user.material_transfers','user.client_changes','user.measurements','user.accountant_close','user.order_delivery'],
         'user.select_project' => ['user.projects'],
         'user.project_workspace' => ['user.view_project'],
         'user.get_projects' => ['user.projects'],
@@ -71,6 +77,8 @@ class RoleAccess
         if (! $user || (int) $user->user_status !== 1) {
             return false;
         }
+        if (in_array($route,['user.ra_bill','user.record_site_expense','user.record_accounting_attachment'],true) && !OperationsAccess::finance()) { return false; }
+        if (in_array(substr($route,5),OperationsAccess::FINANCIAL,true) && !OperationsAccess::finance()) { return false; }
         if ($route==='user.company') { return $user->isCompanyAdmin(); }
         $identity = $user->user_id.':'.$user->user_role;
         if ($this->permissions === null || $this->request !== request() || $this->identity !== $identity) {

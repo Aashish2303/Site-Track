@@ -17,7 +17,11 @@ class SiteInventory
         $used = DB::table('site_material_usage')->where('project_id', $project)
             ->where('material_id', $material)->where('unit_id', $unit)
             ->selectRaw('used_on AS movement_date, -quantity AS delta');
-        $movements = DB::query()->fromSub($received->unionAll($returned)->unionAll($used), 'movements')
+        $combined=$received->unionAll($returned)->unionAll($used);
+        if(app(OperationsSchema::class)->ready()) {
+            $combined->unionAll(DB::table('site_material_movements')->where('project_id',$project)->where('material_id',$material)->where('unit_id',$unit)->selectRaw('movement_date, quantity AS delta'));
+        }
+        $movements = DB::query()->fromSub($combined, 'movements')
             ->selectRaw('movement_date, SUM(delta) AS delta')->groupBy('movement_date')->orderBy('movement_date')->get();
         $balance = 0.0; $minimum = null;
         foreach ($movements as $movement) {

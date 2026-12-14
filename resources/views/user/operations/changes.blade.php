@@ -1,0 +1,10 @@
+@extends('user.layouts.app')
+@section('title','Client changes · SiteTrack Pro')
+@section('contents')<div class="content">
+@include('user.operations.intro',['heading'=>'Keep extra work agreed','description'=>'Capture scope changes before execution. A recorded client approval creates a separate extra BOQ item, preserving the original scope.'])
+<form method="GET" class="d-flex flex-wrap gap-2 mb-4"><label class="visually-hidden" for="change-filter">Status</label><select id="change-filter" name="state" class="form-select w-auto"><option value="">All statuses</option>@foreach(['proposed','approved','rejected'] as $state)<option value="{{ $state }}" @selected(request('state')===$state)>{{ ucfirst($state) }}</option>@endforeach</select><button class="btn btn-white">Filter</button></form>
+<div class="card mb-4"><div class="card-body table-responsive"><table class="table"><thead><tr><th>Requested</th><th>Change</th><th>Client</th><th>Quantity</th>@if(\App\Services\OperationsAccess::finance())<th>Estimate (INR)</th>@endif<th>Decision</th></tr></thead><tbody>
+@forelse($changes as $c)<tr><td>{{ $c->requested_on }}</td><td><a href="{{ route('user.client_change',['id'=>$c->id]) }}">{{ $c->title }}</a><small class="d-block">{{ $c->location }}</small></td><td>{{ $c->requested_by }}</td><td>{{ $c->quantity }} {{ $c->unit }}</td>@if(\App\Services\OperationsAccess::finance())<td>{{ $c->rate===null ? 'Not priced' : Helper::moneyFormat($c->quantity*$c->rate) }}</td>@endif<td><span class="badge {{ $c->state==='approved' ? 'bg-success' : ($c->state==='rejected' ? 'bg-danger' : 'bg-warning text-dark') }}">{{ ucfirst($c->state) }}</span></td></tr>@empty<tr><td colspan="6">No client changes recorded.</td></tr>@endforelse
+</tbody></table>{{ $changes->links('pagination::bootstrap-5') }}</div></div>
+@if(\App\Services\OperationsAccess::can('record_client_change'))<div class="card"><div class="card-header"><h2 class="h5 mb-0">Record a request</h2></div><div class="card-body">@include('user.operations.change-form')</div></div>@endif
+</div>@endsection

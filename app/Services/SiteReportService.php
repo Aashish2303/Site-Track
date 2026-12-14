@@ -39,6 +39,17 @@ class SiteReportService
                 }
             }
         }
+        if(app(OperationsSchema::class)->ready()) {
+            $query=DB::table('site_material_movements')->whereIn('project_id',$projectIds)->where('movement_date','<=',$end);
+            if($materialId) { $query->where('material_id',$materialId); }
+            foreach($query->get() as $e) {
+                $key=$e->project_id.':'.$e->material_id.':'.$e->unit_id;
+                $rows[$key] ??= ['project_id'=>$e->project_id,'material_id'=>$e->material_id,'unit_id'=>$e->unit_id,'opening'=>0.0,'received'=>0.0,'returned'=>0.0,'used'=>0.0,'closing'=>0.0,'cost_cents'=>0,'unpriced'=>false];
+                if($e->movement_date<$start) { $rows[$key]['opening']+=(float)$e->quantity; }
+                elseif((float)$e->quantity>0) { $rows[$key]['received']+=(float)$e->quantity; }
+                else { $rows[$key]['returned']-= (float)$e->quantity; }
+            }
+        }
         $projects = DB::table('projects')->pluck('project_name', 'project_id');
         $materials = DB::table('materials')->pluck('material_name', 'material_id');
         $units = DB::table('units')->pluck('unit_name', 'unit_id');

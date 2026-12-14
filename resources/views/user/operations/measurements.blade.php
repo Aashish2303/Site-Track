@@ -1,0 +1,8 @@
+@extends('user.layouts.app')
+@section('title','Measurement book · SiteTrack Pro')
+@section('contents')<div class="content">
+@include('user.operations.intro',['heading'=>'Measure once. Keep the evidence.','description'=>'Dimensions and quantities stay linked to BOQ scope, location, evidence and an independent review. Only approved measurements can enter an RA bill.'])
+<form method="GET" class="d-flex gap-2 mb-4"><label class="visually-hidden" for="measurement-filter">Status</label><select id="measurement-filter" name="state" class="form-select w-auto"><option value="">All statuses</option>@foreach(['pending','approved','rejected'] as $state)<option value="{{ $state }}" @selected(request('state')===$state)>{{ ucfirst($state) }}</option>@endforeach</select><button class="btn btn-white">Filter</button></form>
+<div class="card mb-4"><div class="card-body table-responsive"><table class="table"><thead><tr><th>Date</th><th>Measurement</th><th>Location</th><th>Quantity</th><th>Status</th></tr></thead><tbody>@forelse($measurements as $m)<tr><td>{{ $m->measured_on }}</td><td><a href="{{ route('user.measurement',['id'=>$m->id]) }}">MB-{{ $m->id }} · {{ $m->description }}</a></td><td>{{ $m->location }}</td><td>{{ $m->quantity }} {{ $m->unit }}</td><td>{{ ucfirst($m->state) }}</td></tr>@empty<tr><td colspan="5">No measurements recorded for this site.</td></tr>@endforelse</tbody></table>{{ $measurements->links('pagination::bootstrap-5') }}</div></div>
+@if(\App\Services\OperationsAccess::can('record_measurement'))<div class="card"><div class="card-header"><h2 class="h5 mb-0">Record a measurement</h2></div><div class="card-body">@include('user.operations.measurement-form')</div></div>@endif
+</div>@endsection

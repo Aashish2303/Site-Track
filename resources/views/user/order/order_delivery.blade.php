@@ -1,6 +1,9 @@
 @extends('user.layouts.app')
 @section('title', 'Order Delivery - ' . Request()->settings->settings_title)
 @section('contents')
+@if(app(\App\Services\OperationsSchema::class)->ready())
+@include('user.operations.order-deliveries')
+@else
 <div class="content">
    <div class="d-flex align-items-center justify-content-between gap-2 mb-4 flex-wrap">
       <div class="breadcrumb-arrow">
@@ -103,4 +106,5 @@
    </div>
    @endif
 </div>
+@endif
 @endsection
