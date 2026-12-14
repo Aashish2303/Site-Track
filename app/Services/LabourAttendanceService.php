@@ -71,7 +71,7 @@ class LabourAttendanceService
                 throw ValidationException::withMessages(['workers' => 'Overtime hours cannot exceed the recorded shift duration.']);
             }
         }
-        return DB::transaction(function () use ($request, $id, $rows, $totalCents, $in, $out, $audited) {
+        $persist = function () use ($request, $id, $rows, $totalCents, $in, $out, $audited) {
             $tracker = $id ? LabourTracker::whereKey($id)->lockForUpdate()->firstOrFail() : new LabourTracker;
             $before=$id ? ['entry'=>$tracker->toArray(),'workers'=>LabourWorker::where('lworker_tracker',$id)->get()->toArray()] : null;
             if($id && $audited) { abort_unless((int)$tracker->ltracker_revision===(int)$request->ltracker_revision,409,'Attendance changed. Reload before correcting it.'); }
@@ -91,6 +91,13 @@ class LabourAttendanceService
             if($audited) { DB::table('attendance_events')->insert(['project_id'=>$tracker->ltracker_project,'tracker_id'=>$tracker->ltracker_id,'revision'=>$tracker->ltracker_revision,
                 'before_data'=>$before ? json_encode($before) : null,'after_data'=>json_encode(['entry'=>$tracker->toArray(),'workers'=>$rows]),'reason'=>$request->correction_note,'actor_id'=>Auth::id(),'created_at'=>now()]); }
             return $tracker;
-        });
+        };
+        if($audited && $request->filled('submission_key')) {
+            $payload=$request->only(['ltracker_date','ltracker_project','ltracker_subcontractor','ltracker_incharge','ltracker_shift','ltracker_in','ltracker_out','ltracker_remarks','workers','ltracker_revision','correction_note']);
+            $payload['id']=$id;
+            $saved=app(OperationsMutation::class)->run($request,'attendance.save',$payload,fn()=>$persist()->ltracker_id);
+            return LabourTracker::findOrFail($saved);
+        }
+        return DB::transaction($persist);
     }
 }

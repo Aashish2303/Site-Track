@@ -25,9 +25,10 @@ class MeasurementController extends OperationsPage
         return view('user.operations.measurement',compact('measurement')+$this->history('measurement',$id)+['set'=>'measurements','boqs'=>$this->boqs(),
             'reserved'=>DB::table('ra_bill_measurements')->where('reserved_measurement_id',$id)->exists()]);
     }
-    public function save(Request $request,MeasurementBook $service,?int $id=null)
+    public function save(Request $request,MeasurementBook $service)
     {
-        $id=$service->save($request,$id);
+        $id=$request->route('id');
+        $id=$service->save($request,$id===null ? null : (int)$id);
         return redirect()->route('user.measurement',['id'=>$id])->with('success','Measurement saved for independent review. Billing and DPR quantities remain separate.');
     }
     public function review(Request $request,int $id,MeasurementBook $service)

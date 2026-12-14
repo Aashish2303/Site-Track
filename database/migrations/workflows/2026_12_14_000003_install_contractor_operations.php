@@ -60,7 +60,7 @@ return new class extends Migration {
             $t->date('movement_date'); $t->decimal('quantity',16,4); $t->string('kind',16);
             $t->unsignedBigInteger('transfer_id'); $t->unsignedBigInteger('receipt_id')->nullable();
             $t->unsignedBigInteger('created_by'); $t->timestamp('created_at');
-            $t->index(['project_id','material_id','movement_date']);
+            $t->index(['project_id','material_id','movement_date'],'site_movement_lookup');
         });
         $create('client_changes', function (Blueprint $t) {
             $t->unsignedBigInteger('project_id')->index(); $t->string('title',200); $t->text('description');

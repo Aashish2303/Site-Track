@@ -23,9 +23,10 @@ class ClientChangeController extends OperationsPage
         $change=DB::table('client_changes')->where('id',$id)->where('project_id',$this->site())->firstOrFail();
         return view('user.operations.change',compact('change')+$this->history('change',$id)+['set'=>'client_changes','units'=>DB::table('units')->where('unit_status',1)->orderBy('unit_name')->pluck('unit_name')]);
     }
-    public function save(Request $request,ClientChangeService $service,?int $id=null)
+    public function save(Request $request,ClientChangeService $service)
     {
-        $id=$service->save($request,$id);
+        $id=$request->route('id');
+        $id=$service->save($request,$id===null ? null : (int)$id);
         return redirect()->route('user.client_change',['id'=>$id])->with('success','Client request recorded. Proposed work is not approved for execution.');
     }
     public function decide(Request $request,int $id,ClientChangeService $service)

@@ -13,6 +13,7 @@
 <div class="content"><div class="st-page-intro"><span class="st-eyebrow">LABOUR ATTENDANCE</span><h1>{{ $record ? 'Correct crew attendance' : 'Record crew attendance' }}</h1><p>Daily wages are per attending worker. Enter overtime hours per worker and the hourly rate separately.</p></div>
 <form id="site-attendance-form" method="POST" action="{{ $record ? route('user.edit_labour_tracker', $record->ltracker_id) : route('user.add_labour_tracker') }}" data-attendance-form>
 @csrf
+@if(app(\App\Services\OperationsSchema::class)->ready())<input name="submission_key" type="hidden" value="{{ old('submission_key',(string)\Illuminate\Support\Str::uuid()) }}">@endif
 @if($record && app(\App\Services\OperationsSchema::class)->ready())<input type="hidden" name="ltracker_revision" value="{{ old('ltracker_revision',$record->ltracker_revision) }}"><div class="mb-3"><label class="form-label" for="correction-note">Reason for correction</label><textarea id="correction-note" name="correction_note" class="form-control" maxlength="2000" required>{{ old('correction_note') }}</textarea></div>@endif
 <input type="hidden" name="ltracker_project" value="{{ $workspaceProject->project_id }}">
 <div class="card mb-4"><div class="card-body"><div class="row g-3">
