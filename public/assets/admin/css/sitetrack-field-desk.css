@@ -171,8 +171,20 @@ html[data-bs-theme="dark"] .st-app .badge-soft-warning{background:#443426;color:
 @media print{.st-app .sidebar,.st-app .navbar-header,.st-app .footer,.st-app .st-project-context,.fd-hero-caption{display:none!important}.st-app .page-wrapper{margin:0!important;padding:0!important}.st-app .page-wrapper .content{padding:0!important}.st-app .fd-hero{background:#fff;color:#111;min-height:0}.st-app .fd-hero img,.st-app .fd-hero:after{display:none}.st-app .fd-hero h2,.st-app .fd-hero p,.fd-hero-top{color:#111!important}.st-app .card,.st-app .table{break-inside:auto}}
 /* The legacy theme uses important link colours; keep the fixed navy navigation legible. */
 .st-app .sidebar .sidebar-menu>ul>li>a:not(.active),.st-app .sidebar .sidebar-menu>ul>li>a:not(.active)>span,.st-app .sidebar .sidebar-menu>ul>li>a:not(.active)>i{color:var(--fd-sidebar-muted)!important}
-.st-app .sidebar .sidebar-menu .submenu ul li a{color:var(--fd-sidebar-muted)!important}
-.st-app .sidebar .sidebar-menu .submenu ul li a:hover,.st-app .sidebar .sidebar-menu .submenu ul li a.active,.st-app .sidebar .sidebar-menu>ul>li>a:hover>span{color:#fff!important}
+/* Match the legacy submenu selector: navigation stays navy in both page themes. */
+.st-app .sidebar{--submenu-active-color:#fff}
+.st-app .sidebar .sidebar-menu>ul>li.submenu ul li a{
+ color:var(--fd-sidebar-muted)!important;padding:10px 12px 10px 28px;
+}
+.st-app .sidebar .sidebar-menu>ul>li.submenu ul li a::after{
+ left:12px;background-color:currentColor;
+}
+.st-app .sidebar .sidebar-menu>ul>li.submenu ul li a:is(.active,:hover,:focus-visible){
+ color:#fff!important;background:#233c4a;
+}
+.st-app .sidebar .sidebar-menu>ul>li>a:is(:hover,:focus-visible),
+.st-app .sidebar .sidebar-menu>ul>li>a:is(:hover,:focus-visible)>:is(span,i){color:#fff!important}
+.st-app .sidebar .sidebar-menu a:focus-visible{outline:2px solid #f2744e;outline-offset:-2px}
 .st-app .badge.badge-pending-quotation{background:#fff1e6!important;color:#9a4c1d!important}
 .st-app .badge.badge-md-review{background:#edf2fa!important;color:#345a8a!important}
 /* Financial summaries: preserve complete rupee amounts in a readable label/value layout. */
