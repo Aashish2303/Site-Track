@@ -33,6 +33,7 @@ class ValidateUserInput
             if (! str_starts_with($action, 'add_') && ! str_starts_with($action, 'edit_') && ! in_array($action, ['profile', 'settings', 'email_config_settings'], true)) {
                 $rules = [];
             }
+            if ($action==='add_order_delivery' && app(\App\Services\OperationsSchema::class)->ready()) { unset($rules['odelivery_qty']); }
             $rules['user_vpassword'] = 'prohibited';
             $rules['company_id'] = 'prohibited';
             $rules['is_platform_admin'] = 'prohibited';

@@ -31,6 +31,7 @@ class SelectedProject
             'AssignMaterialController', 'ReturnMaterialController', 'LabourTrackerController',
             'IssueController', 'IndentController', 'QmsController',
             'SiteMaterialController', 'ProgressReviewController', 'LabourPaymentController',
+            'SiteTransferController','ClientChangeController','MeasurementController','RaBillController','WageStatementController','DayCloseController','AccountantCloseController','OperationsFileController',
         ], true);
         $requiresProject = $context->scoped || in_array($controller, [
             'MaterialController', 'MaterialCategoryController', 'OrderController', 'StockController',

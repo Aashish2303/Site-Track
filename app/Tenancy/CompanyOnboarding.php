@@ -55,6 +55,7 @@ class CompanyOnboarding
 
     private function allows(string $role, string $slug): bool
     {
+        if (($grant=\App\Services\OperationsAccess::defaultGrant($role,$slug)) !== null) { return $grant; }
         if ($role==='admin') { return true; }
         if (preg_match('/(?:user|role|settings|email_config|delete_account)/', substr($slug, 5))) { return false; }
         if ($role==='md') { return true; }

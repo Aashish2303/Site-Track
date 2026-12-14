@@ -19,6 +19,13 @@
         ['user.indents', 'ti-clipboard', 'Material requests', 'indents'],
         ['user.labour_trackers', 'ti-users-group', 'Labour attendance', 'labour_trackers'],
         ['user.labour_payments', 'ti-wallet', 'Labour payments', 'labour_payments'],
+        ['user.wage_statement','ti-list-details','Wage explanations','wage_statement'],
+        ['user.material_transfers','ti-transfer','Site transfers','material_transfers'],
+        ['user.client_changes','ti-pencil','Client changes','client_changes'],
+        ['user.measurements','ti-ruler','Measurement book','measurements'],
+        ['user.ra_bills','ti-file-invoice','RA bills','ra_bills'],
+        ['user.day_close','ti-checklist','Day-end review','day_close'],
+        ['user.accountant_close','ti-calendar-check','Weekly accounts','accountant_close'],
         ['user.issues', 'ti-alert-triangle', 'Site issues', 'issues'],
     ];
     $administration = [

@@ -12,6 +12,14 @@ class CompanyQueryBuilder extends Builder
     private ?array $companyBoundary = null;
     private array $companyJoinBoundaries = [];
 
+    /** Laravel 10's base query builder has no firstOrFail; keep scoped lookups fail-closed. */
+    public function firstOrFail($columns = ['*'])
+    {
+        $record = $this->first($columns);
+        abort_unless($record, 404);
+        return $record;
+    }
+
     public function applyBeforeQueryCallbacks()
     {
         parent::applyBeforeQueryCallbacks();

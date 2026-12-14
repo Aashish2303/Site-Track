@@ -39,6 +39,7 @@ class PublicReference
     public function field(string $field): ?string
     {
         $map = [
+            'to_project_id'=>'projects','from_project_id'=>'projects','boq_id'=>'project_boqs','replacement_case_id'=>'delivery_cases',
             'project' => 'projects', 'project_id' => 'projects', 'pboq_project' => 'projects',
             'dwork_project' => 'projects', 'dprogress_project' => 'projects', 'amaterial_project' => 'projects',
             'rmaterial_project' => 'projects', 'indent_project' => 'projects', 'ltracker_project' => 'projects',
@@ -81,6 +82,8 @@ class PublicReference
     public function controllerResource(string $controller): ?string
     {
         return [
+            'SiteTransferController'=>'material_transfers','ClientChangeController'=>'client_changes','MeasurementController'=>'measurements',
+            'RaBillController'=>'ra_bills','OperationsFileController'=>'ops_files','DeliveryCaseController'=>'delivery_cases',
             'UserController' => 'users', 'RoleController' => 'roles', 'ProjectController' => 'projects',
             'ClientController' => 'clients', 'DailyWorkController' => 'daily_works', 'DailyProgressController' => 'daily_progress',
             'ProgressReviewController' => 'daily_progress', 'OrderController' => 'orders', 'MaterialController' => 'materials',
@@ -92,6 +95,7 @@ class PublicReference
 
     public function html(string $html): string
     {
+        $html = preg_replace_callback('~/user/(transfers|client-changes|measurements|ra-bills|delivery-cases|operations/files)/(\d+)~', fn($m)=>'/user/'.$m[1].'/'.$this->encode(['transfers'=>'material_transfers','client-changes'=>'client_changes','measurements'=>'measurements','ra-bills'=>'ra_bills','delivery-cases'=>'delivery_cases','operations/files'=>'ops_files'][$m[1]],$m[2]),$html);
         $html = preg_replace_callback('~(/user/)([a-z_]+)/(\d+)~', function ($m) {
             $prefix = $m[2];
             $entity = preg_replace('/^(edit_|view_|reject_|status_)/', '', preg_replace('/_status$/', '', $prefix));
